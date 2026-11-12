@@ -70,14 +70,21 @@ export default function Hero() {
             Together, we <Typer />
           </p>
           <div className="rise mt-9 flex flex-wrap gap-3.5" style={{ animationDelay: '.55s' }}>
-            <Cta to="/portfolio">Explore Our Solutions</Cta>
+            <Cta to={branches.find(b => b.id === 'innovation')?.to || '/sites/innovation/'}>
+              Explore Innovation Solutions
+            </Cta>
             <Cta to="#ecosystem-constellation" variant="ghost" arrow={false}>Explore Ecosystem</Cta>
+            <Cta to="/portfolio" variant="ghost" arrow={false}>View Portfolio</Cta>
           </div>
-          <div className="rise mt-4 flex items-center gap-2 text-xs text-white/60" style={{ animationDelay: '.65s' }}>
-            <span>Have an app idea or technical challenge?</span>
-            <Link to="/contact?type=build" className="font-semibold text-cyan-hi hover:underline inline-flex items-center gap-1">
-              Build with TEKMEN &rarr;
-            </Link>
+          <div className="rise mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/70" style={{ animationDelay: '.65s' }}>
+            <span className="font-semibold text-cyan-hi">Innovation Pages:</span>
+            <a href="/sites/innovation/services" className="text-white/80 hover:text-white underline">Services</a>
+            <span className="text-white/30">·</span>
+            <a href="/sites/innovation/work" className="text-white/80 hover:text-white underline">Work & Projects</a>
+            <span className="text-white/30">·</span>
+            <a href="/sites/innovation/about" className="text-white/80 hover:text-white underline">About Team</a>
+            <span className="text-white/30">·</span>
+            <a href="/sites/innovation/contact" className="text-white/80 hover:text-white underline">Contact</a>
           </div>
         </div>
 

@@ -1,5 +1,12 @@
 // Edit this file to update global content. Local copies of both sister sites live in /public/sites.
-export const LINKS = { agency: '/sites/agency/', innovation: '/sites/innovation/' }
+export const LINKS = { 
+  agency: '/sites/agency/', 
+  innovation: '/sites/innovation/',
+  innovationServices: '/sites/innovation/services',
+  innovationWork: '/sites/innovation/work',
+  innovationAbout: '/sites/innovation/about',
+  innovationContact: '/sites/innovation/contact',
+}
 export const contact = {
   whatsapp: '237674264026', whatsappDisplay: '+237 674 264 026',
   email: 'Tekmenrevolution@mail.com', location: 'Buea, Cameroon',
@@ -8,9 +15,28 @@ export const social = {
   linkedin: 'https://www.linkedin.com/in/steeve-zali-5a70b6379',
   github: 'https://github.com/TECHMAN237',
 }
-export const nav = [
+export type NavItem = {
+  to: string
+  label: string
+  external?: boolean
+  subItems?: { label: string; to: string }[]
+}
+export const nav: NavItem[] = [
   { to: '/', label: 'Home' },
   { to: '/ecosystem', label: 'Ecosystem' },
+  { 
+    to: LINKS.innovation, 
+    label: 'Innovation Solutions', 
+    external: true,
+    subItems: [
+      { label: 'Platform Home', to: '/sites/innovation/' },
+      { label: 'Services', to: '/sites/innovation/services' },
+      { label: 'Work & Projects', to: '/sites/innovation/work' },
+      { label: 'About Team', to: '/sites/innovation/about' },
+      { label: 'Contact & Scoping', to: '/sites/innovation/contact' },
+    ]
+  },
+  { to: LINKS.agency, label: 'Agency', external: true },
   { to: '/portfolio', label: 'Portfolio' },
   { to: '/about', label: 'Our Story' },
   { to: '/team', label: 'Team' },
@@ -33,6 +59,7 @@ export type Branch = {
   position: 'top' | 'right' | 'bottom' | 'left'
   accent: string
   isPrimaryEngine?: boolean
+  sublinks?: { label: string; to: string }[]
 }
 export const branches: Branch[] = [
   {
@@ -55,16 +82,23 @@ export const branches: Branch[] = [
     id: 'innovation',
     title: 'TEKMEN Innovation Solutions',
     shortTitle: 'Innovation Solutions',
-    tagline: 'Primary Growth Engine · Web, Mobile, AI & IoT',
-    cta: 'Explore Solutions & Portfolio',
-    to: '/portfolio',
-    external: false,
+    tagline: 'Primary Growth Engine · Web, Mobile, AI & IoT Engineering',
+    cta: 'Discover Innovation Solutions',
+    to: LINKS.innovation,
+    external: true,
     image: '/img/real/raydar1.jpg',
     tone: 'from-[#101E42] to-[#091024]',
     icon: 'Cpu',
     position: 'right',
     accent: '#38BDF8',
     isPrimaryEngine: true,
+    sublinks: [
+      { label: 'Home', to: '/sites/innovation/' },
+      { label: 'Services', to: '/sites/innovation/services' },
+      { label: 'Work', to: '/sites/innovation/work' },
+      { label: 'About', to: '/sites/innovation/about' },
+      { label: 'Contact', to: '/sites/innovation/contact' },
+    ],
     capabilities: ['Custom Web & Mobile Platforms', 'Applied AI & Computer Vision', 'Connected IoT Hardware Systems', 'Enterprise Software Architecture', 'Rapid Prototyping to Production'],
     text: 'We turn ideas and real-world problems into useful, scalable technology solutions — developing custom web platforms, mobile applications, applied AI systems, and connected IoT hardware.',
   },

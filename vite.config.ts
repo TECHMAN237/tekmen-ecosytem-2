@@ -10,10 +10,13 @@ import { join } from 'node:path'
 function sisterSites(): Plugin {
   const mw = (root: string) => (req: any, _res: any, next: () => void) => {
     const url = (req.url || '').split('?')[0]
-    const m = url.match(/^\/sites\/(agency|innovation)\/(.*)$/)
+    const m = url.match(/^\/sites\/(agency|innovation)(?:\/(.*))?$/)
     if (m) {
-      const file = join(root, 'sites', m[1], m[2])
-      if (!(existsSync(file) && statSync(file).isFile())) req.url = `/sites/${m[1]}/index.html`
+      const sub = m[2] || ''
+      const file = join(root, 'sites', m[1], sub)
+      if (!(existsSync(file) && statSync(file).isFile())) {
+        req.url = `/sites/${m[1]}/index.html`
+      }
     }
     next()
   }

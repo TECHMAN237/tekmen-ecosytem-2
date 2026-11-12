@@ -46,9 +46,45 @@ export function PortfolioPage() {
         bgImage={VISUALS.innovation}
         visuals={[VISUALS.innovation, '/img/ub-campus-hub.jpg', '/img/fako-land-property.jpg']}
       >
-        <Cta to="/contact?type=build">Build Your App</Cta>
+        <Cta to="/sites/innovation/">Visit Innovation Platform</Cta>
+        <Cta to="/contact?type=build" variant="ghost">Build Your App</Cta>
         <Cta to="#projects-grid" variant="ghost" arrow={false}>Browse Projects</Cta>
       </PageHero>
+
+      {/* QUICK JUMP TO INNOVATION PLATFORM PAGES */}
+      <div className="border-b border-slate-200/80 bg-white py-3.5 shadow-sm">
+        <Container className="flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-extrabold text-navy uppercase tracking-wider text-[11px]">
+              TEKMEN Innovation Pages:
+            </span>
+            <span className="rounded-full bg-cyan-hi/15 px-2 py-0.5 font-bold text-royal text-[10px]">
+              Active Site
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+            <a href="/sites/innovation/" className="font-semibold text-slate-700 hover:text-royal hover:underline">
+              Platform Home &rarr;
+            </a>
+            <span className="text-slate-300">·</span>
+            <a href="/sites/innovation/services" className="font-semibold text-slate-700 hover:text-royal hover:underline">
+              Services &rarr;
+            </a>
+            <span className="text-slate-300">·</span>
+            <a href="/sites/innovation/work" className="font-semibold text-slate-700 hover:text-royal hover:underline">
+              Work & Case Studies &rarr;
+            </a>
+            <span className="text-slate-300">·</span>
+            <a href="/sites/innovation/about" className="font-semibold text-slate-700 hover:text-royal hover:underline">
+              About Us &rarr;
+            </a>
+            <span className="text-slate-300">·</span>
+            <a href="/sites/innovation/contact" className="font-semibold text-slate-700 hover:text-royal hover:underline">
+              Contact & Scoping &rarr;
+            </a>
+          </div>
+        </Container>
+      </div>
 
       {/* FILTER BAR & PORTFOLIO GRID */}
       <section id="projects-grid" className="bg-mist py-20">

@@ -1,5 +1,7 @@
 { "rewrites": [
+  { "source": "/sites/agency", "destination": "/sites/agency/index.html" },
   { "source": "/sites/agency/:path((?!assets/).*)", "destination": "/sites/agency/index.html" },
+  { "source": "/sites/innovation", "destination": "/sites/innovation/index.html" },
   { "source": "/sites/innovation/:path((?!assets/).*)", "destination": "/sites/innovation/index.html" },
   { "source": "/((?!sites/|img/|assets/).*)", "destination": "/index.html" }
 ] }

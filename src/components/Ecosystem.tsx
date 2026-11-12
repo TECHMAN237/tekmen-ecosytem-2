@@ -39,6 +39,28 @@ export function BranchCard({ b }: { b: Branch }) {
         <h3 className="text-lg font-bold text-navy">{b.title}</h3>
         <p className="mt-1 text-xs font-medium text-slate-500">{b.tagline}</p>
         <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{b.text}</p>
+        
+        {/* Subpage shortcuts if present */}
+        {b.sublinks && (
+          <div className="mt-3.5 rounded-xl border border-blue-100 bg-blue-50/60 p-2.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-royal block mb-1">
+              Innovation Solutions Pages:
+            </span>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+              {b.sublinks.map(sub => (
+                <a
+                  key={sub.to}
+                  href={sub.to}
+                  onClick={e => e.stopPropagation()}
+                  className="font-medium text-royal hover:underline"
+                >
+                  {sub.label} &rarr;
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
           {b.capabilities.slice(0, 2).join(' · ')}
         </div>
@@ -445,12 +467,40 @@ export default function Ecosystem() {
                   ))}
                 </div>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                <div className="mt-7 flex flex-wrap items-center gap-3">
                   {activeBranch.id === 'innovation' ? (
                     <>
-                      <Cta to="/portfolio">Explore Solutions & Portfolio</Cta>
-                      <Cta to="/contact?type=build" variant="ghost">Build Your App</Cta>
-                      <Cta to={LINKS.innovation} variant="ghost" arrow={false}>Branch Portal</Cta>
+                      <a
+                        href={LINKS.innovation}
+                        className="group/cta inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full grad-btn px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-royal/20 transition hover:brightness-110"
+                      >
+                        Enter Innovation Solutions Platform &rarr;
+                      </a>
+                      <a
+                        href={LINKS.innovationServices}
+                        className="rounded-full border border-cyan-hi/40 bg-cyan-hi/10 px-4 py-2 text-xs font-bold text-cyan-hi hover:bg-cyan-hi/20 transition"
+                      >
+                        Services Page
+                      </a>
+                      <a
+                        href={LINKS.innovationWork}
+                        className="rounded-full border border-cyan-hi/40 bg-cyan-hi/10 px-4 py-2 text-xs font-bold text-cyan-hi hover:bg-cyan-hi/20 transition"
+                      >
+                        Work & Projects Page
+                      </a>
+                      <a
+                        href={LINKS.innovationAbout}
+                        className="rounded-full border border-cyan-hi/40 bg-cyan-hi/10 px-4 py-2 text-xs font-bold text-cyan-hi hover:bg-cyan-hi/20 transition"
+                      >
+                        About Page
+                      </a>
+                      <a
+                        href={LINKS.innovationContact}
+                        className="rounded-full border border-cyan-hi/40 bg-cyan-hi/10 px-4 py-2 text-xs font-bold text-cyan-hi hover:bg-cyan-hi/20 transition"
+                      >
+                        Contact Page
+                      </a>
+                      <Cta to="/portfolio" variant="ghost">Portfolio Case Studies</Cta>
                     </>
                   ) : (
                     <>

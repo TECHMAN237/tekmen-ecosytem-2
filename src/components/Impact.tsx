@@ -82,9 +82,14 @@ export function ProjectGallery({ limit }: { limit?: number }) {
                       {p.tech.join(' · ')}
                     </p>
                     <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                      <Cta to="/portfolio" variant="dark" arrow={false} className="!py-1.5 !px-3.5 !text-xs">
-                        Case Details &rarr;
-                      </Cta>
+                      <div className="flex items-center gap-2">
+                        <Cta to="/portfolio" variant="dark" arrow={false} className="!py-1.5 !px-3.5 !text-xs">
+                          Case Details &rarr;
+                        </Cta>
+                        <a href="/sites/innovation/work" className="text-xs font-semibold text-royal hover:underline hidden sm:inline">
+                          Platform Work &nearr;
+                        </a>
+                      </div>
                       {p.liveUrl && (
                         <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-royal hover:underline">
                           Live App &nearr;
@@ -98,7 +103,13 @@ export function ProjectGallery({ limit }: { limit?: number }) {
           ))}
         </div>
         <div className="mt-12 flex flex-wrap justify-center gap-4">
-          <Cta to="/portfolio">Explore Full Technology Portfolio</Cta>
+          <a
+            href="/sites/innovation/work"
+            className="group/cta inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full grad-btn px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-royal/20 transition hover:brightness-110"
+          >
+            Visit Innovation Solutions Work Page &rarr;
+          </a>
+          <Cta to="/portfolio" variant="ghost">Explore Ecosystem Portfolio</Cta>
           <Cta to="/contact?type=build" variant="ghost">Have an Idea? Let's Build It</Cta>
         </div>
       </Container>
