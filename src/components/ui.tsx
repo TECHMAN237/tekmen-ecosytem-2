@@ -87,7 +87,7 @@ export function DarkBackdrop({
         alt=""
         loading={eager ? 'eager' : 'lazy'}
         referrerPolicy="no-referrer"
-        className={`h-full w-full object-cover object-center ${imgOpacity} contrast-[1.04] saturate-[0.85] transition-opacity duration-700`}
+        className={`h-full w-full object-cover object-center ${imgOpacity} contrast-[1.02] saturate-[1.0] transition-opacity duration-700`}
       />
       {/* Deep navy brand atmosphere layer */}
       <div className={`absolute inset-0 ${directionalScrim}`} />

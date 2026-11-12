@@ -2,7 +2,7 @@ import Hero from '../components/Hero'
 import Ecosystem from '../components/Ecosystem'
 import Story from '../components/Story'
 import { Impact, ProjectGallery, PosterMarquee, StatsBand, TechMarquee } from '../components/Impact'
-import { FounderSection, TeamPreview } from '../components/People'
+import { FounderSection } from '../components/People'
 import { Container, Cta, DarkBackdrop } from '../components/ui'
 import { VISUALS } from '../data/visuals'
 import { TestimonialsSection } from '../components/Testimonials'
@@ -85,7 +85,6 @@ export default function Home() {
       <TestimonialsSection dark={false} />
       <CommunityBand />
       <FounderSection />
-      <TeamPreview limit={3} />
       <FinalCta />
     </>
   )

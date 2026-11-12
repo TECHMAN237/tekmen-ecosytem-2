@@ -8,35 +8,65 @@ import { Container, Reveal, SectionHead, Tilt, Cta, DarkBackdrop, icons } from '
 export function BranchCard({ b }: { b: Branch }) {
   const Icon = icons[b.icon]
   const visual = PILLAR_VISUALS[b.id] || b.image
-  const body = (
-    <>
-      <div className={`relative h-52 overflow-hidden bg-gradient-to-br ${b.tone}`}>
-        {visual && (
-          <img
-            src={visual}
-            alt={b.title}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover object-center transition duration-700 group-hover:scale-105"
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070C1D]/90 via-[#070C1D]/25 to-transparent" />
-        <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold tracking-wider text-cyan-hi uppercase">{b.shortTitle}</span>
-            {b.isPrimaryEngine && (
-              <span className="rounded-full bg-cyan-hi/20 border border-cyan-hi/40 px-2 py-0.5 text-[10px] font-bold text-cyan-hi tracking-wide">
-                Primary Engine
-              </span>
-            )}
-          </div>
-          <div className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-[#070C1D]/70 text-white backdrop-blur-md">
-            <Icon size={18} />
-          </div>
+
+  const imageBanner = (
+    <div className={`relative h-52 overflow-hidden bg-gradient-to-br ${b.tone}`}>
+      {visual && (
+        <img
+          src={visual}
+          alt={b.title}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full object-cover object-center transition duration-700 group-hover:scale-105"
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#070C1D]/90 via-[#070C1D]/25 to-transparent" />
+      <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold tracking-wider text-cyan-hi uppercase">{b.shortTitle}</span>
+          {b.isPrimaryEngine && (
+            <span className="rounded-full bg-cyan-hi/20 border border-cyan-hi/40 px-2 py-0.5 text-[10px] font-bold text-cyan-hi tracking-wide">
+              Primary Engine
+            </span>
+          )}
+        </div>
+        <div className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-[#070C1D]/70 text-white backdrop-blur-md">
+          <Icon size={18} />
         </div>
       </div>
+    </div>
+  )
+
+  const cardClasses = `group flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl ${
+    b.isPrimaryEngine ? 'border-royal/40 ring-1 ring-royal/20 hover:border-royal' : 'border-slate-200/90 hover:border-royal/30'
+  }`
+
+  return (
+    <article className={cardClasses}>
+      {/* Top Banner */}
+      {b.external ? (
+        <a href={b.to} className="block overflow-hidden" aria-label={`Open ${b.title}`}>
+          {imageBanner}
+        </a>
+      ) : (
+        <Link to={b.to} className="block overflow-hidden" aria-label={`Open ${b.title}`}>
+          {imageBanner}
+        </Link>
+      )}
+
+      {/* Card Body */}
       <div className="flex flex-1 flex-col p-6">
-        <h3 className="text-lg font-bold text-navy">{b.title}</h3>
+        <h3 className="text-lg font-bold text-navy">
+          {b.external ? (
+            <a href={b.to} className="hover:text-royal transition">
+              {b.title}
+            </a>
+          ) : (
+            <Link to={b.to} className="hover:text-royal transition">
+              {b.title}
+            </Link>
+          )}
+        </h3>
         <p className="mt-1 text-xs font-medium text-slate-500">{b.tagline}</p>
         <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{b.text}</p>
         
@@ -51,7 +81,6 @@ export function BranchCard({ b }: { b: Branch }) {
                 <a
                   key={sub.to}
                   href={sub.to}
-                  onClick={e => e.stopPropagation()}
                   className="font-medium text-royal hover:underline"
                 >
                   {sub.label} &rarr;
@@ -64,24 +93,39 @@ export function BranchCard({ b }: { b: Branch }) {
         <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
           {b.capabilities.slice(0, 2).join(' · ')}
         </div>
-        <div className="mt-4 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal">
-            {b.cta}
-            <ArrowUpRight size={16} className="transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </span>
+
+        {/* Action Buttons */}
+        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+          {b.external ? (
+            <a
+              href={b.to}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal hover:underline"
+            >
+              {b.cta}
+              <ArrowUpRight size={16} className="transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+          ) : (
+            <Link
+              to={b.to}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal hover:underline"
+            >
+              {b.cta}
+              <ArrowUpRight size={16} className="transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          )}
+
           {b.id === 'innovation' && (
-            <span className="text-xs font-bold text-royal hover:underline">
+            <Link
+              to="/contact?type=build"
+              className="text-xs font-bold text-royal hover:underline"
+            >
               Build an App &rarr;
-            </span>
+            </Link>
           )}
         </div>
       </div>
-    </>
+    </article>
   )
-  const cls = `group flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl ${
-    b.isPrimaryEngine ? 'border-royal/40 ring-1 ring-royal/20 hover:border-royal' : 'border-slate-200/90 hover:border-royal/30'
-  }`
-  return b.external ? <a href={b.to} className={cls}>{body}</a> : <Link to={b.to} className={cls}>{body}</Link>
 }
 
 const ORBIT_COORDS: Record<Branch['position'], { x: number; y: number; posClass: string }> = {
