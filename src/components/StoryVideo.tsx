@@ -1,7 +1,7 @@
 // "The story of TEKMEN Revolution" (≤ 60 s, rendered with Remotion from /video, see video/README.md).
 // Accessible modal player: focus trap, Esc to close, keyboard shortcuts, EN/FR captions toggle,
 // chapter markers, end-card calls to action. The video is only requested when the modal opens.
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Play, X, Captions, Users, Network, RotateCcw } from 'lucide-react'
@@ -25,6 +25,8 @@ export const CHAPTERS = [
   { id: 'join', label: 'Join', start: 50 },
 ] as const
 const END_CARD_AT = 55.5 // the video's own end card (video/src/timeline.ts)
+// Preferred first. If one fails to download or to decode on a device, the player falls back to the next.
+const SOURCES = [{ src: STORY_VIDEO.webm, type: 'video/webm' }, { src: STORY_VIDEO.mp4, type: 'video/mp4' }]
 type ChapterId = (typeof CHAPTERS)[number]['id']
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -38,6 +40,22 @@ function Player({ startAt = 0, onClose }: { startAt?: number; onClose: () => voi
   const [ended, setEnded] = useState(false)
   const [cc, setCc] = useState<'off' | 'en' | 'fr'>('en')
   const [failed, setFailed] = useState(false)
+  const [sources, setSources] = useState(SOURCES)
+  const resumeAt = useRef(startAt)
+
+  // A file can download fine and still fail to decode on a given device (media error on <video>):
+  // drop that format and retry with the next one from the same position. Download failures fire on
+  // <source>, and the browser already moves on to the next <source> by itself.
+  const onMediaError = (e: SyntheticEvent<HTMLVideoElement | HTMLSourceElement>) => {
+    const el = e.target as HTMLElement
+    if (el.tagName === 'SOURCE') { if (el.getAttribute('src') === sources[sources.length - 1].src) setFailed(true); return }
+    const v = video.current
+    const rest = v ? sources.filter(s => !v.currentSrc.endsWith(s.src)) : []
+    if (!v || !rest.length || rest.length === sources.length) { setFailed(true); return }
+    resumeAt.current = v.currentTime
+    setSources(rest)
+  }
+  useEffect(() => { if (sources.length < SOURCES.length) video.current?.load() }, [sources]) // re-run source selection
 
   // captions: exactly one track showing (or none)
   const applyCaptions = useCallback((mode: 'off' | 'en' | 'fr') => {
@@ -93,11 +111,10 @@ function Player({ startAt = 0, onClose }: { startAt?: number; onClose: () => voi
             <div className="grid aspect-video place-items-center p-8 text-center text-sm text-white/70">The video couldn't be loaded right now. Please try again in a moment.</div>
           ) : (
             <video ref={video} className="aspect-video w-full" controls autoPlay playsInline preload="metadata" poster={STORY_VIDEO.poster}
-              onLoadedMetadata={e => { applyCaptions(cc); if (startAt) e.currentTarget.currentTime = startAt }}
+              onLoadedMetadata={e => { applyCaptions(cc); if (resumeAt.current) e.currentTarget.currentTime = resumeAt.current }}
               onTimeUpdate={e => setT(e.currentTarget.currentTime)} onEnded={() => setEnded(true)} onPlay={() => setEnded(false)}
-              onError={() => setFailed(true)} aria-describedby={`${titleId}-desc`}>
-              <source src={STORY_VIDEO.webm} type="video/webm" />
-              <source src={STORY_VIDEO.mp4} type="video/mp4" onError={() => setFailed(true)} />
+              onError={onMediaError} aria-describedby={`${titleId}-desc`}>
+              {sources.map(s => <source key={s.src} src={s.src} type={s.type} onError={onMediaError} />)}
               {STORY_VIDEO.captions.map(c => <track key={c.lang} kind="captions" srcLang={c.lang} label={c.label} src={c.src} default={c.lang === 'en'} />)}
               <track kind="chapters" srcLang="en" label="Chapters" src={STORY_VIDEO.chaptersVtt} />
             </video>
