@@ -12,7 +12,9 @@ function sisterSites(): Plugin {
     const url = (req.url || '').split('?')[0]
     const m = url.match(/^\/sites\/(agency|innovation)(?:\/(.*))?$/) // also /sites/agency without a trailing slash
     if (m) {
-      const file = join(root, 'sites', m[1], m[2] || '')
+      let sub = m[2] || ''
+      try { sub = decodeURIComponent(sub) } catch { /* keep the raw path */ } // file names with spaces
+      const file = join(root, 'sites', m[1], sub)
       if (!(existsSync(file) && statSync(file).isFile())) req.url = `/sites/${m[1]}/index.html`
     }
     next()
