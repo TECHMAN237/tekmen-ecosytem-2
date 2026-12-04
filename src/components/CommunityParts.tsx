@@ -1,33 +1,34 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CheckCircle2, Download, Clock, AlertCircle } from 'lucide-react'
 import { domains, benefits, futureBadges } from '../data/community'
-import { Container, Reveal, SectionHead, icons } from './ui'
+import { Container, Reveal, SectionHead, icons, stagger } from './ui'
 
 export function CommunityDomains() {
   return (
-    <section className="bg-mist py-24"><Container>
-      <SectionHead eyebrow="Domains" title="Find Your Technology Domain" text="Pick the field you want to grow in. New domains can be added in src/data/community.ts." />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="bg-mist py-24 sm:py-28"><Container>
+      {/* New domains are added in src/data/community.ts */}
+      <SectionHead eyebrow="Domains" title="Find Your Technology Domain" text="Pick the field you want to grow in." />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {domains.map((d, i) => { const Icon = icons[d.icon]; return (
-          <Reveal key={d.id} delay={(i % 4) * 90} from="zoom"><div className="group h-full rounded-2xl border border-slate-200/90 bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-royal/35 hover:shadow-lg">
-            <div className="grid h-11 w-11 place-items-center rounded-xl grad-btn text-white transition duration-200 group-hover:scale-105"><Icon size={20} /></div>
-            <h3 className="mt-4 font-bold text-navy">{d.title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{d.text}</p>
+          <Reveal key={d.id} delay={stagger(i % 4)} className="h-full"><div className="card card-lift group flex h-full gap-4 rounded-2xl p-5 sm:block sm:p-6">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl grad-btn text-white shadow-md shadow-royal/25"><Icon size={20} /></div><div>
+            <h3 className="font-bold text-navy sm:mt-5">{d.title}</h3><p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:mt-2">{d.text}</p>
             {d.link && <a href={d.link} className="mt-3 inline-block text-sm font-semibold text-royal">Open group →</a>}
-          </div></Reveal>) })}
+          </div></div></Reveal>) })}
       </div>
     </Container></section>
   )
 }
 export function CommunityBenefits() {
   return (
-    <section className="bg-white py-24"><Container>
+    <section className="bg-white py-24 sm:py-28"><Container>
       <SectionHead eyebrow="Why join" title="Why Join TEKMEN Community?" text="What works today is marked Available. Everything else is a planned initiative, not an existing activity." />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {benefits.map(b => (
-          <div key={b.title} className={`rounded-2xl border p-6 ${b.status === 'available' ? 'border-royal/30 bg-royal/[0.03]' : 'border-slate-200/90'}`}>
-            <span className={`inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase ${b.status === 'available' ? 'text-royal' : 'text-slate-400'}`}>
-              {b.status === 'available' ? <CheckCircle2 size={14} /> : <Clock size={14} />}{b.status === 'available' ? 'Available' : 'Planned'}</span>
-            <h3 className="mt-2.5 font-bold text-navy">{b.title}</h3><p className="mt-1.5 text-sm leading-relaxed text-slate-600">{b.text}</p>
+          <div key={b.title} className={`rounded-2xl border p-5 ${b.status === 'available' ? 'border-royal/30 bg-royal/5' : 'border-slate-200'}`}>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${b.status === 'available' ? 'bg-royal text-white' : 'bg-slate-100 text-slate-500'}`}>
+              {b.status === 'available' ? <CheckCircle2 size={12} /> : <Clock size={12} />}{b.status === 'available' ? 'Available' : 'Planned'}</span>
+            <h3 className="mt-3 font-bold text-navy">{b.title}</h3><p className="mt-1 text-sm text-slate-600">{b.text}</p>
           </div>))}
       </div>
     </Container></section>
@@ -62,7 +63,7 @@ export function MembershipBadge({ reg }: { reg: Reg }) {
       g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(W / 2 - 230, 960, 460, 90, 45); g.fill()
       g.fillStyle = '#fff'; g.font = '800 40px ui-monospace, monospace'; g.fillText(reg.id, W / 2, 1020)
       g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '500 26px Manrope, Arial'; g.fillText('Joined ' + new Date(reg.createdAt).toLocaleDateString('en-GB'), W / 2, 1140)
-      g.fillText('One Techman became several.', W / 2, 1190)
+      g.fillText('One Techman became many.', W / 2, 1190)
     }
     const img = new Image(); img.onload = () => draw(img); img.onerror = () => draw(); img.src = '/img/logo.png'
   }, [reg])
@@ -70,7 +71,7 @@ export function MembershipBadge({ reg }: { reg: Reg }) {
   return (
     <div className="badge-in mx-auto w-full max-w-xs">
       <canvas ref={ref} className="h-auto w-full rounded-3xl shadow-2xl" aria-label={`TEKMEN Community badge for ${reg.name}`} />
-      <button onClick={download} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full grad-btn px-6 py-3 text-sm font-semibold text-white"><Download size={16} />Get My Badge</button>
+      <button onClick={download} className="press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full grad-btn px-6 py-3 text-sm font-semibold text-white"><Download size={16} />Get My Badge</button>
     </div>
   )
 }
@@ -134,7 +135,7 @@ export function CommunityRegistration() {
           {storageError && <p role="alert" className="text-sm font-medium text-red-600 sm:col-span-2">{storageError}</p>}
           <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-slate-500">Privacy: details stay in your browser. They are not transmitted or shown publicly.</p>
-            <button disabled={saving} className="rounded-full grad-btn px-8 py-3 text-sm font-semibold text-white disabled:opacity-60">{saving ? 'Saving…' : 'Join Our Community'}</button>
+            <button disabled={saving} className="press rounded-full grad-btn px-8 py-3 text-sm font-semibold text-white disabled:opacity-60">{saving ? 'Saving…' : 'Join Our Community'}</button>
           </div>
         </form>
       )}

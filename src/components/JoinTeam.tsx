@@ -1,34 +1,25 @@
 import { useState } from 'react'
-import { MessageCircle, Mail } from 'lucide-react'
+import { MessageCircle, Mail, Network } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Container, Reveal, DarkBackdrop } from './ui'
+import { Container, Reveal } from './ui'
 import { contact } from '../data/site'
-import { VISUALS } from '../data/visuals'
 
 /** Big centered call-to-action to join the TEKMEN Team. */
 export function JoinTeamBand() {
   return (
-    <section className="relative overflow-hidden bg-[#070C1D] py-28 text-center text-white">
-      <DarkBackdrop src={VISUALS.team} focus="center" intensity="balanced" />
-      <div className="blob pointer-events-none absolute left-1/4 top-0 h-72 w-72 rounded-full bg-royal/15 blur-3xl" aria-hidden />
-      <Container className="relative z-10">
-        <Reveal from="zoom">
-          <p className="mx-auto mb-3 text-xs font-bold uppercase tracking-[0.18em] text-cyan-hi">
-            TEKMEN Team Recruitment
-          </p>
-          <h2 className="mx-auto max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl [text-wrap:balance]">
-            Ready to build with us?
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/75">
-            TEKMEN Team is made of builders who compete, ship and learn together. Tell us who you are and what you can bring.
-          </p>
+    <section className="relative overflow-hidden bg-night py-28 text-center text-white">
+      <div className="dotgrid absolute inset-0" aria-hidden />
+      <div className="absolute left-1/4 top-0 h-72 w-72 rounded-full bg-violet/25 blur-3xl" aria-hidden />
+      <div className="absolute bottom-0 right-1/4 h-72 w-72 rounded-full bg-royal/20 blur-3xl" aria-hidden />
+      <Container className="relative">
+        <Reveal>
+          <span className="mx-auto mb-6 grid h-14 w-14 place-items-center rounded-2xl grad-btn shadow-lg shadow-royal/30"><Network /></span>
+          <h2 className="h-section mx-auto max-w-2xl">Ready to build with us?</h2>
+          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/70">TEKMEN Team is made of builders who compete, ship and learn together. Tell us who you are and what you can bring.</p>
           <div className="relative mt-10 inline-block">
-            <span className="pulse-ring absolute inset-0 rounded-full" aria-hidden />
-            <Link to="/team/join" className="shine relative inline-flex items-center gap-3 whitespace-nowrap rounded-full grad-btn px-10 py-4 text-base font-bold text-white shadow-2xl shadow-royal/30 ring-1 ring-white/15 transition duration-200 hover:scale-105">
-              Join the Team
-            </Link>
+            <Link to="/team/join" className="press shine relative inline-flex items-center gap-3 rounded-full grad-btn px-10 py-5 text-lg font-extrabold text-white shadow-2xl shadow-royal/40 hover:shadow-royal/60 hover:brightness-110">Join the Team</Link>
           </div>
-          <p className="mt-5 text-xs text-white/55">Takes about 2 minutes</p>
+          <p className="mt-5 text-sm text-white/50">Takes about 2 minutes</p>
         </Reveal>
       </Container>
     </section>
@@ -61,8 +52,8 @@ export function JoinTeamForm() {
         <label className="text-sm font-semibold text-navy sm:col-span-2">Why do you want to join? *<textarea rows={4} maxLength={600} className={field} value={f.why} onChange={set('why')} /><E k="why" /></label>
       </div>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <button className="shine inline-flex flex-1 items-center justify-center gap-2 rounded-full grad-btn px-6 py-3 text-sm font-semibold text-white"><MessageCircle size={16} />Send via WhatsApp</button>
-        <button type="button" onClick={viaEmail} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-navy/15 px-6 py-3 text-sm font-semibold text-navy hover:bg-navy hover:text-white"><Mail size={16} />Send via email</button>
+        <button className="press shine inline-flex flex-1 items-center justify-center gap-2 rounded-full grad-btn px-6 py-3 text-sm font-semibold text-white"><MessageCircle size={16} />Send via WhatsApp</button>
+        <button type="button" onClick={viaEmail} className="press inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-navy/15 px-6 py-3 text-sm font-semibold text-navy hover:bg-navy hover:text-white"><Mail size={16} />Send via email</button>
       </div>
       <p className="mt-3 text-xs text-slate-500">This opens WhatsApp or your email app with your application prefilled. Nothing is sent until you press send there.{sent && <strong className="text-emerald-700"> Application opened — press send to finish.</strong>}</p>
     </form>

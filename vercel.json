@@ -1,7 +1,24 @@
-{ "rewrites": [
-  { "source": "/sites/agency", "destination": "/sites/agency/index.html" },
-  { "source": "/sites/agency/:path((?!assets/).*)", "destination": "/sites/agency/index.html" },
-  { "source": "/sites/innovation", "destination": "/sites/innovation/index.html" },
-  { "source": "/sites/innovation/:path((?!assets/).*)", "destination": "/sites/innovation/index.html" },
-  { "source": "/((?!sites/|img/|assets/).*)", "destination": "/index.html" }
-] }
+{
+  "functions": {
+    "api/ai.ts": { "maxDuration": 60 },
+    "api/ai-image.ts": { "maxDuration": 120 },
+    "api/media-proxy.ts": { "maxDuration": 60 },
+    "api/site-preview.ts": { "maxDuration": 20 },
+    "api/status.ts": { "maxDuration": 10 },
+    "api/chat.ts": { "maxDuration": 30 }
+  },
+  "headers": [
+    { "source": "/admin(.*)", "headers": [
+      { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "Referrer-Policy", "value": "same-origin" }
+    ] }
+  ],
+  "rewrites": [
+    { "source": "/sites/agency/:path((?!assets/).*)", "destination": "/sites/agency/index.html" },
+    { "source": "/sites/innovation/:path((?!assets/).*)", "destination": "/sites/innovation/index.html" },
+    { "source": "/sites/agency", "destination": "/sites/agency/index.html" },
+    { "source": "/sites/innovation", "destination": "/sites/innovation/index.html" },
+    { "source": "/((?!api/|sites/|img/|assets/|overlay/|video/).*)", "destination": "/index.html" }
+  ]
+}

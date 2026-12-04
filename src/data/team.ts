@@ -11,11 +11,11 @@ export const members: Member[] = [
 ]
 export type Experience = { id: string; category: string; title: string; text: string; image?: string; status: string; placeholder?: boolean }
 export const experiences: Experience[] = [
-  { id: 'rida', category: 'Technology Projects', title: 'RIDA — Workflow & Platform Architecture', image: '/img/real/raydar1.jpg', status: 'In Development',
-    text: 'A specialized digital platform engineered by TEKMEN Innovation Solutions to turn complex organizational workflows into reliable, scalable software.' },
-  { id: 'ycd', category: 'Innovation Challenges', title: 'YCD Farmer Guide', image: '/img/ycd-farmer-guide.jpg', status: '2025 · Funding track',
-    text: 'An agri-tech platform with AI crop-disease diagnosis, a farmer-to-buyer marketplace and expert advisory — built for a national innovation funding track.' },
-  { id: 'xena', category: 'Competitions', title: 'XENA AI — AI Innovation Challenge 2026', status: '2026 · Submission prepared',
+  { id: 'raydar', category: 'Projects', title: 'RAYDAR — Smart Child Safety Ecosystem', image: '/img/projects/raydar-african-science-week.webp', status: 'African Science Week (AIMS)',
+    text: 'Missing and found child reporting, verification and alerts, evolving toward a smart wearable with GPS and SOS. Presented at the African Science Week organised by AIMS.' },
+  { id: 'raydar-playce', category: 'Competitions', title: 'RAYDAR — PLAYCE CAMEROON special prize', image: '/img/projects/raydar.webp', status: 'Special prize',
+    text: 'Presented at Carrefour Market Cameroon, RAYDAR received a special prize awarded by PLAYCE CAMEROON for its innovative approach to child safety.' },
+  { id: 'xena', category: 'Competitions', title: 'XENA AI — AI Innovation Challenge 2026', image: '/img/projects/xena-ai.webp', status: '2026 · Submission prepared',
     text: 'An agentic student companion prepared by the team for the AI Innovation Challenge 2026, with a 3-minute pitch and deck. No result is claimed here.' },
   { id: 'ph1', category: 'Hackathons', title: 'Your hackathon story here', status: 'Placeholder', placeholder: true,
     text: 'Replace with a verified event: title, date, location, real photos and result.' },

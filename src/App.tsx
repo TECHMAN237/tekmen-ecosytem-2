@@ -1,73 +1,40 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import { HubAssistant } from './components/Assistant'
 import { ScrollProgress } from './components/ui'
+import { SmoothScroll } from './components/ScrollMotion'
+import { scroller } from './lib/scrollState'
 import Home from './pages/Home'
-import { EcosystemPage, AboutPage, TeamPage, MembersPage, MemberDetail, JoinTeamPage, CommunityPage, ContactPage, PortfolioPage, NotFound } from './pages/Simple'
+import { EcosystemPage, AboutPage, TeamPage, MembersPage, MemberDetail, JoinTeamPage, CommunityPage, ContactPage, NotFound } from './pages/Simple'
+import { PortfolioPage, ProjectDetailPage } from './pages/Portfolio'
 
-const titles: Record<string, string> = { 
-  '/': 'TEKMEN Revolution — One Vision. Four Pillars.', 
-  '/ecosystem': 'Ecosystem — TEKMEN Revolution', 
-  '/portfolio': 'Technology Portfolio — TEKMEN Innovation Solutions',
-  '/about': 'Our Story — TEKMEN Revolution', 
-  '/team': 'Team — TEKMEN Revolution', 
-  '/team/members': 'All Members — TEKMEN Revolution', 
-  '/team/join': 'Join the Team — TEKMEN Revolution', 
-  '/community': 'Community — TEKMEN Revolution', 
-  '/contact': 'Initiate a Project — TEKMEN Revolution' 
-}
+// The admin dashboard is a separate chunk: public visitors never download it.
+const AdminApp = lazy(() => import('./admin/AdminApp'))
+
+const titles: Record<string, string> = { '/': 'TEKMEN Revolution — One Vision. Four Pillars.', '/ecosystem': 'Ecosystem — TEKMEN Revolution', '/about': 'Our Story — TEKMEN Revolution', '/team': 'Team — TEKMEN Revolution', '/team/members': 'All Members — TEKMEN Revolution', '/team/join': 'Join the Team — TEKMEN Revolution', '/community': 'Community — TEKMEN Revolution', '/contact': 'Contact — TEKMEN Revolution', '/portfolio': 'Portfolio — TEKMEN Revolution' }
 function RouteEffects() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
-    if (pathname.startsWith('/sites/')) {
-      window.location.replace(pathname + (hash || ''))
-      return
-    }
     document.title = titles[pathname] ?? 'TEKMEN Revolution'
-    if (hash) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 50); else window.scrollTo(0, 0)
+    // Through the shared scroller so Lenis (when loaded) and native scrolling stay in sync.
+    if (hash) setTimeout(() => { const el = document.getElementById(decodeURIComponent(hash.slice(1))); if (el) scroller.toElement(el) }, 80); else scroller.toTop()
   }, [pathname, hash])
   return null
 }
-
-function ExternalRedirect({ to }: { to: string }) {
-  useEffect(() => {
-    window.location.replace(to)
-  }, [to])
-  return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center p-8 text-center text-slate-600">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-royal border-t-transparent mb-3" />
-      <p className="text-sm font-medium">Loading TEKMEN platform...</p>
-    </div>
-  )
-}
-
 export default function App() {
   const { pathname } = useLocation()
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#F6F7FB] text-sm text-slate-500">Loading dashboard…</div>}><AdminApp /></Suspense>
+  }
   return <>
-    <RouteEffects /><ScrollProgress /><Navbar />
+    <RouteEffects /><SmoothScroll /><ScrollProgress /><Navbar />
     <main id="main" key={pathname} className="page-in"><Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/ecosystem" element={<EcosystemPage />} />
-      <Route path="/portfolio" element={<PortfolioPage />} />
-      <Route path="/about" element={<AboutPage />} />
-      <Route path="/team" element={<TeamPage />} />
-      <Route path="/team/members" element={<MembersPage />} />
-      <Route path="/team/join" element={<JoinTeamPage />} />
-      <Route path="/team/members/:id" element={<MemberDetail />} />
-      <Route path="/community" element={<CommunityPage />} />
-      <Route path="/contact" element={<ContactPage />} />
-      
-      {/* Direct routes to Innovation Solutions sister site pages */}
-      <Route path="/innovation" element={<ExternalRedirect to="/sites/innovation/" />} />
-      <Route path="/services" element={<ExternalRedirect to="/sites/innovation/services" />} />
-      <Route path="/work" element={<ExternalRedirect to="/sites/innovation/work" />} />
-      <Route path="/agency" element={<ExternalRedirect to="/sites/agency/" />} />
-      <Route path="/sites/innovation/*" element={<ExternalRedirect to={window.location.pathname} />} />
-      <Route path="/sites/agency/*" element={<ExternalRedirect to={window.location.pathname} />} />
-      
-      <Route path="*" element={<NotFound />} />
+      <Route path="/" element={<Home />} /><Route path="/ecosystem" element={<EcosystemPage />} /><Route path="/about" element={<AboutPage />} />
+      <Route path="/team" element={<TeamPage />} /><Route path="/team/members" element={<MembersPage />} /><Route path="/team/join" element={<JoinTeamPage />} /><Route path="/team/members/:id" element={<MemberDetail />} />
+      <Route path="/portfolio" element={<PortfolioPage />} /><Route path="/portfolio/project/:slug" element={<ProjectDetailPage />} /><Route path="/portfolio/:division" element={<PortfolioPage />} />
+      <Route path="/community" element={<CommunityPage />} /><Route path="/contact" element={<ContactPage />} /><Route path="*" element={<NotFound />} />
     </Routes></main>
     <Footer /><HubAssistant />
   </>

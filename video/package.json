@@ -1,0 +1,24 @@
+{
+  "name": "tekmen-story-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Story of TEKMEN Revolution: 60-second motion design video (Remotion). Separate from the website build.",
+  "type": "module",
+  "scripts": {
+    "media": "node scripts/fetch-media.mjs",
+    "voiceover": "node scripts/voiceover.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.8.3"
+  }
+}
