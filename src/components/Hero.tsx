@@ -1,11 +1,11 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Users, CalendarCheck, MapPin, Palette, Cpu, Trophy, Star, type LucideIcon } from 'lucide-react'
+import { Users, CalendarCheck, MapPin, Palette, Cpu, Trophy, Star, Network, ArrowRight, type LucideIcon } from 'lucide-react'
 import { Container, useSpotlight } from './ui'
 import { SplitWords, Magnetic } from './motion'
 import { StoryVideoButton } from './StoryVideo'
 import { heroSrcSet } from './PageHero'
-import { CONSULT, JOIN_COMMUNITY, LINKS, contact } from '../data/site'
+import { CONSULT, LINKS, contact } from '../data/site'
 
 const HeroScene = lazy(() => import('./HeroScene'))
 
@@ -106,12 +106,21 @@ export default function Hero() {
           <p className="rise lede mt-7 max-w-xl text-white/75" style={{ animationDelay: '650ms' }}>
             TEKMEN Revolution brings together digital services, technology innovation, competitive teams and a growing community to build solutions, empower people and create real-world impact.
           </p>
-          <div className="rise mt-10 flex flex-wrap items-center gap-3" style={{ animationDelay: '780ms' }}>
-            <Magnetic>
-              <Link to={JOIN_COMMUNITY} className="cta-ring press shine inline-flex items-center gap-2.5 rounded-full grad-btn px-7 py-4 text-base font-bold text-white shadow-xl shadow-royal/40"><Users size={19} />Join the Community</Link>
-            </Magnetic>
-            <Link to={CONSULT} className="press inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-base font-semibold text-white hover:border-white/40 hover:bg-white/[0.07]"><CalendarCheck size={18} />Free consultation</Link>
-            <StoryVideoButton label="Watch our video" tone="dark" />
+          {/* main actions: the ecosystem and a consultation first, then the solutions and the story */}
+          <div className="rise mt-10" style={{ animationDelay: '780ms' }}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <Magnetic className="w-full sm:w-auto">
+                <Link to="/ecosystem" className="cta-ring press shine inline-flex w-full items-center justify-center gap-2 rounded-full grad-btn px-6 py-4 text-base font-bold text-white shadow-xl shadow-royal/40 sm:w-auto"><Network size={18} />Explore the Ecosystem</Link>
+              </Magnetic>
+              <Link to={CONSULT} className="press inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-4 text-base font-semibold text-white hover:border-white/40 hover:bg-white/[0.07]"><CalendarCheck size={18} />Book a Free Consultation</Link>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a href={LINKS.innovation} title="TEKMEN Innovation Solutions: apps, AI, IoT and custom software" className="press group inline-flex items-center gap-3 rounded-full py-2 pl-2 pr-4 text-sm font-semibold text-white/85 hover:text-white">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/25 backdrop-blur transition group-hover:scale-105"><Cpu size={16} /></span>
+                Discover Our Solutions<ArrowRight size={15} className="-ml-1 transition-transform group-hover:translate-x-1" />
+              </a>
+              <StoryVideoButton label="Watch Our Story" tone="dark" />
+            </div>
           </div>
           <p className="rise mt-9 flex items-center gap-2 text-sm text-white/50" style={{ animationDelay: '900ms' }}><MapPin size={15} />{contact.location} · building since 2023</p>
 

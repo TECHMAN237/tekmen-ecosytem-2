@@ -107,7 +107,7 @@ for (const b of data.benefits) L.push(`- ${b.title} (${b.status === 'available' 
 h('## 9. Official TEKMEN documentation (prices in this documentation are HISTORICAL, never quote them as current)')
 for (const d of docs) L.push('', `<!-- ${d.f} -->`, d.text.replace(/^#/gm, '###'))
 
-const md = L.join('\n').replace(/\n{3,}/g, '\n\n') + '\n'
+const md = L.join('\n').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n') + '\n' // CRLF docs (Windows checkout) give the same output as on Vercel
 
 // The narrative concept is "connection / network". Guard against the old one coming back.
 const banned = md.match(/\b(spark|sparks|étincelle|étincelles)\b/i)

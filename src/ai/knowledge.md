@@ -4,7 +4,7 @@ Generated 2026-12-04 by scripts/build-knowledge.mjs from the website's own data.
 
 ## 1. Site map: link only to these paths (internal paths start with "/"; "/sites/..." are the Agency and Innovation Solutions sites)
 
-- [Home](/): TEKMEN Revolution: one vision, four pillars (Agency, Innovation Solutions, Team, Community). Join the Community, watch the story video, free consultation.
+- [Home](/): TEKMEN Revolution: one vision, four pillars (Agency, Innovation Solutions, Team, Community). Explore the ecosystem, book a free consultation, discover the solutions of TEKMEN Innovation Solutions, watch the story video.
 - [Our story (home)](/#story): It started with one: Zali Steeve, the first Techman. Then came the connections. One Techman became many.
 - [The four pillars](/#ecosystem): TEKMEN Agency, TEKMEN Innovation Solutions (main branch), TEKMEN Team, TEKMEN Community.
 - [Services: solutions for real problems](/#solutions): What TEKMEN Innovation Solutions builds: web apps, mobile apps, AI, IoT, digital platforms, custom software. Free quote.

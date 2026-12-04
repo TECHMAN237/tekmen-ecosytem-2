@@ -4,7 +4,7 @@ export type SiteLink = { title: string; path: string; about: string }
 
 export const sitemap: SiteLink[] = [
   // ---- main site: home sections
-  { title: 'Home', path: '/', about: 'TEKMEN Revolution: one vision, four pillars (Agency, Innovation Solutions, Team, Community). Join the Community, watch the story video, free consultation.' },
+  { title: 'Home', path: '/', about: 'TEKMEN Revolution: one vision, four pillars (Agency, Innovation Solutions, Team, Community). Explore the ecosystem, book a free consultation, discover the solutions of TEKMEN Innovation Solutions, watch the story video.' },
   { title: 'Our story (home)', path: '/#story', about: 'It started with one: Zali Steeve, the first Techman. Then came the connections. One Techman became many.' },
   { title: 'The four pillars', path: '/#ecosystem', about: 'TEKMEN Agency, TEKMEN Innovation Solutions (main branch), TEKMEN Team, TEKMEN Community.' },
   { title: 'Services: solutions for real problems', path: '/#solutions', about: 'What TEKMEN Innovation Solutions builds: web apps, mobile apps, AI, IoT, digital platforms, custom software. Free quote.' },
