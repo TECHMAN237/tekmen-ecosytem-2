@@ -1,74 +1,136 @@
-import { useEffect, useRef, useState } from 'react'
-import { Cta, Container } from './ui'
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { Users, CalendarCheck, MapPin, Palette, Cpu, Trophy, Star, type LucideIcon } from 'lucide-react'
+import { Container, useSpotlight } from './ui'
+import { SplitWords, Magnetic } from './motion'
+import { StoryVideoButton } from './StoryVideo'
+import { heroSrcSet } from './PageHero'
+import { CONSULT, JOIN_COMMUNITY, LINKS, contact } from '../data/site'
 
-const nodes = [
-  { x: 240, y: 62, label: 'Agency', c: '#315FEA' }, { x: 418, y: 240, label: 'Innovation', c: '#5CD6F2' },
-  { x: 240, y: 418, label: 'Team', c: '#7654E8' }, { x: 62, y: 240, label: 'Community', c: '#8aa4ff' },
-]
-const words = ['Build', 'Learn', 'Compete', 'Create']
-function Typer() {
-  const [i, setI] = useState(0); const [txt, setTxt] = useState(''); const [del, setDel] = useState(false)
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setTxt(words[0]); return }
-    const w = words[i]; let t: number
-    if (!del && txt === w) t = window.setTimeout(() => setDel(true), 1400)
-    else if (del && txt === '') { setDel(false); setI((i + 1) % words.length) }
-    else t = window.setTimeout(() => setTxt(del ? w.slice(0, txt.length - 1) : w.slice(0, txt.length + 1)), del ? 55 : 95)
-    return () => clearTimeout(t)
-  }, [txt, del, i])
-  return <span className="font-bold text-cyan-hi">{txt}<span className="caret" /></span>
+const HeroScene = lazy(() => import('./HeroScene'))
+
+/** If the 3D scene can't load (offline, stale cache, no WebGL), the hero simply shows without it. */
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(e: unknown) { console.warn('[hero] 3D scene unavailable', e) }
+  render() { return this.state.failed ? null : this.props.children }
 }
-export default function Hero() {
-  const box = useRef<HTMLElement>(null); const fig = useRef<HTMLDivElement>(null)
-  const move = (e: React.MouseEvent) => {
-    const el = box.current; if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const r = el.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top
-    el.style.setProperty('--mx', `${x}px`); el.style.setProperty('--my', `${y}px`)
-    if (fig.current) fig.current.style.transform = `translate(${(x / r.width - 0.5) * -22}px, ${(y / r.height - 0.5) * -18}px)`
-  }
+
+function useDesktop() {
+  const q = '(min-width: 1024px)'
+  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+  useEffect(() => { const mm = window.matchMedia(q); const f = () => setM(mm.matches); mm.addEventListener('change', f); return () => mm.removeEventListener('change', f) }, [])
+  return m
+}
+
+// The four pillars around TEKMEN Revolution (doc 03: Agency · Innovation Solutions · Team · Community).
+type Pillar = { name: string; focus: string; to: string; external: boolean; icon: LucideIcon; color: string; x: number; y: number; main?: boolean }
+const pillars: Pillar[] = [
+  { name: 'Innovation Solutions', focus: 'Technology Solutions', to: LINKS.innovation, external: true, icon: Cpu, color: '#5CD6F2', x: 80, y: 18, main: true },
+  { name: 'Agency', focus: 'Digital Presence', to: LINKS.agency, external: true, icon: Palette, color: '#315FEA', x: 18, y: 22 },
+  { name: 'Team', focus: 'Competitive Innovation', to: '/team', external: false, icon: Trophy, color: '#7654E8', x: 82, y: 80 },
+  { name: 'Community', focus: 'People & Collaboration', to: '/community', external: false, icon: Users, color: '#8aa4ff', x: 20, y: 80 },
+]
+
+function PillarNode({ p, compact = false }: { p: Pillar; compact?: boolean }) {
+  const body = <>
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-night" style={{ background: p.color, boxShadow: `0 10px 26px -10px ${p.color}` }}><p.icon size={17} /></span>
+    <span className="min-w-0 text-left">
+      <span className="block text-[13px] font-extrabold leading-tight text-white">{compact ? p.name : `TEKMEN ${p.name}`}</span>
+      <span className="block text-[11px] font-medium text-white/55">{p.focus}</span>
+    </span>
+    {p.main && !compact && <span className="absolute -top-2.5 right-3 inline-flex items-center gap-1 rounded-full bg-cyan-hi px-2 py-0.5 text-[10px] font-bold text-night"><Star size={10} className="fill-night" />Main branch</span>}
+  </>
+  const cls = `eco-node relative flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-3.5 py-3 shadow-2xl shadow-black/30 backdrop-blur-md ${p.main && !compact ? 'ring-1 ring-cyan-hi/40' : ''}`
+  return p.external ? <a href={p.to} className={cls}>{body}</a> : <Link to={p.to} className={cls}>{body}</Link>
+}
+
+/** TEKMEN Revolution at the centre, the four pillars around it, connected by flowing lines. */
+function EcosystemMap({ desktop }: { desktop: boolean }) {
   return (
-    <section ref={box} onMouseMove={move} className="relative overflow-hidden bg-[#0c1124] pt-28 pb-16 text-white lg:pt-32 lg:pb-24" style={{ ['--mx' as string]: '70%', ['--my' as string]: '30%' }}>
-      <div className="dotgrid absolute inset-0" aria-hidden />
-      <div className="pointer-events-none absolute inset-0 hidden md:block" style={{ background: 'radial-gradient(420px circle at var(--mx) var(--my), rgba(118,84,232,.16), transparent 70%)' }} aria-hidden />
-      <div className="blob absolute -left-32 top-10 h-80 w-80 rounded-full bg-royal/20 blur-3xl" aria-hidden />
-      <div className="blob absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-violet/20 blur-3xl" style={{ animationDelay: '-9s' }} aria-hidden />
-      <Container className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
-          <p className="rise mb-5 inline-block rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold tracking-wide text-white/80">Building Technology. Empowering People. Creating Impact.</p>
-          <h1 className="text-[2rem] font-extrabold leading-[1.12] sm:text-5xl lg:text-[3.1rem]">
-            <span className="rise block" style={{ animationDelay: '.1s' }}>One Vision. Four Pillars.</span>
-            <span className="rise shimmer-text block" style={{ animationDelay: '.25s' }}>Infinite Possibilities.</span>
-          </h1>
-          <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-white/75" style={{ animationDelay: '.4s' }}>An ecosystem of creators, innovators, and technology enthusiasts building solutions, empowering people, and shaping the future.</p>
-          <p className="rise mt-4 text-base text-white/60" style={{ animationDelay: '.5s' }}>Together, we <Typer /></p>
-          <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: '.62s' }}>
-            <Cta to="/ecosystem">Explore Our Ecosystem</Cta>
-            <Cta to="/community#join" variant="ghost" arrow={false}>Join Our Community</Cta>
+    <div className="relative aspect-square w-full">
+      <div className="xs-rings sm absolute left-1/2 top-1/2" aria-hidden><i /><i /><i /></div>
+      <div className="absolute inset-[24%] rounded-full bg-violet/30 blur-3xl" aria-hidden />
+      {desktop && <div className="absolute inset-[14%]" aria-hidden><SceneBoundary><Suspense fallback={null}><HeroScene className="absolute inset-0" /></Suspense></SceneBoundary></div>}
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden>
+        <defs>{pillars.map(p => <linearGradient key={p.name} id={`l-${p.name.replace(/\W/g, '')}`} x1="50" y1="50" x2={p.x} y2={p.y} gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#ffffff" stopOpacity=".15" /><stop offset="1" stopColor={p.color} stopOpacity=".9" /></linearGradient>)}</defs>
+        {pillars.map(p => <line key={p.name} x1="50" y1="50" x2={p.x} y2={p.y} stroke={`url(#l-${p.name.replace(/\W/g, '')})`} strokeWidth={p.main ? 0.55 : 0.4} strokeLinecap="round" className="eco-line" />)}      </svg>
+      {/* centre: the parent organisation */}
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div className="rise flex items-center gap-2.5 rounded-full border border-white/20 bg-night/70 py-2 pl-2 pr-4 shadow-2xl shadow-royal/30 backdrop-blur-md" style={{ animationDelay: '900ms' }}>
+          <img src="/img/logo.png" alt="" className="h-8 w-8 rounded-full" />
+          <span className="text-sm font-extrabold tracking-wide">TEKMEN <span className="font-medium text-white/70">Revolution</span></span>
+        </div>
+      </div>
+      {pillars.map((p, i) => (
+        <div key={p.name} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+          <div className="bob" style={{ animationDelay: `${-i * 1.5}s` }}>
+            <div className="rise" style={{ animationDelay: `${1050 + i * 120}ms` }}><PillarNode p={p} /></div>
           </div>
         </div>
-        <div ref={fig} className="mx-auto w-full max-w-md transition-transform duration-300 ease-out" aria-hidden>
-          <svg viewBox="0 0 480 480" className="h-auto w-full">
-            <defs><radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#7654E8" stopOpacity=".4" /><stop offset="100%" stopColor="#7654E8" stopOpacity="0" /></radialGradient></defs>
-            <circle cx="240" cy="240" r="215" fill="url(#core)" />
-            <g style={{ transformOrigin: '240px 240px', animation: 'spin-slow 60s linear infinite' }}>
-              <circle cx="240" cy="240" r="178" fill="none" stroke="#fff" strokeOpacity=".14" strokeDasharray="2 10" />
-              <circle cx="240" cy="62" r="4" fill="#5CD6F2" /><circle cx="418" cy="240" r="3" fill="#8aa4ff" /><circle cx="62" cy="240" r="3" fill="#7654E8" />
-            </g>
-            <circle cx="240" cy="240" r="120" fill="none" stroke="#fff" strokeOpacity=".07" />
-            {nodes.map(n => <line key={n.label} x1="240" y1="240" x2={n.x} y2={n.y} stroke={n.c} strokeWidth="1.5" className="dash" opacity=".85" />)}
-            <circle cx="240" cy="240" r="64" fill="#0B1533" stroke="#fff" strokeOpacity=".2" />
-            <clipPath id="lg"><circle cx="240" cy="240" r="52" /></clipPath>
-            <image href="/img/logo.png" x="188" y="188" width="104" height="104" clipPath="url(#lg)" />
-            {nodes.map((n, i) => (
-              <g key={n.label} className="float" style={{ animationDelay: `${i * 0.8}s` }}>
-                <circle cx={n.x} cy={n.y} r="34" fill="#101A39" stroke={n.c} strokeWidth="2" />
-                <circle cx={n.x} cy={n.y} r="6" fill={n.c} />
-                <text x={n.x} y={n.y + 54} textAnchor="middle" fill="#fff" fontSize="14" fontWeight="700">{n.label}</text>
-              </g>
-            ))}
-          </svg>
+      ))}
+    </div>
+  )
+}
+
+export default function Hero() {
+  const desktop = useDesktop() // one WebGL scene only, placed for the screen size
+  const spot = useSpotlight<HTMLElement>()
+  return (
+    <section ref={spot} className="spot relative isolate overflow-hidden bg-night text-white">
+      {/* living background: low-opacity photo, aurora, masked grid */}
+      <img src="/img/site/hero-ecosystem.webp" srcSet={heroSrcSet('/img/site/hero-ecosystem.webp')} sizes="100vw" alt="" fetchPriority="high" decoding="async" className="kenburns absolute inset-0 -z-30 h-full w-full object-cover opacity-30" aria-hidden />
+      <div className="absolute inset-0 -z-20 bg-gradient-to-r from-night via-night/85 to-night/40" aria-hidden />
+      <div className="absolute inset-0 -z-20 bg-gradient-to-t from-night via-transparent to-night/70" aria-hidden />
+      <div className="xs-grid -z-10" aria-hidden />
+      <div className="aurora-a absolute -left-40 -top-32 -z-10 h-[34rem] w-[34rem] rounded-full bg-royal/25 blur-3xl" aria-hidden />
+      <div className="aurora-b absolute -right-40 bottom-[-10rem] -z-10 h-[36rem] w-[36rem] rounded-full bg-violet/25 blur-3xl" aria-hidden />
+      <span className="xs-node right-[8%] top-[18%] hidden lg:block" aria-hidden />
+
+      {!desktop && <div className="pointer-events-none absolute inset-0 -z-10 opacity-35" aria-hidden>
+        <SceneBoundary><Suspense fallback={null}><HeroScene className="absolute -right-24 top-24 h-[26rem] w-[26rem]" /></Suspense></SceneBoundary>
+      </div>}
+
+      <div data-hero-recede className="origin-top">
+      <Container className="relative grid min-h-[min(920px,100svh)] items-center gap-12 pb-20 pt-32 lg:grid-cols-[1fr_1fr] lg:pt-28">
+        <div>
+          <p className="rise mb-7 inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.05] py-1.5 pl-2 pr-4 text-sm font-semibold text-white/85 backdrop-blur">
+            <span className="relative grid h-5 w-5 place-items-center"><span className="absolute h-2 w-2 animate-ping rounded-full bg-cyan-hi/70" /><span className="h-2 w-2 rounded-full bg-cyan-hi" /></span>
+            TEKMEN Revolution · A technology ecosystem
+          </p>
+          <h1 className="display text-[clamp(2.8rem,6vw,5.4rem)] leading-[0.98]">
+            <SplitWords text="One vision." />{' '}<br className="hidden sm:block" />
+            <SplitWords text="Four pillars." className="grad-words" delay={260} />
+          </h1>
+          <p className="rise lede mt-7 max-w-xl text-white/75" style={{ animationDelay: '650ms' }}>
+            TEKMEN Revolution brings together digital services, technology innovation, competitive teams and a growing community to build solutions, empower people and create real-world impact.
+          </p>
+          <div className="rise mt-10 flex flex-wrap items-center gap-3" style={{ animationDelay: '780ms' }}>
+            <Magnetic>
+              <Link to={JOIN_COMMUNITY} className="cta-ring press shine inline-flex items-center gap-2.5 rounded-full grad-btn px-7 py-4 text-base font-bold text-white shadow-xl shadow-royal/40"><Users size={19} />Join the Community</Link>
+            </Magnetic>
+            <Link to={CONSULT} className="press inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-base font-semibold text-white hover:border-white/40 hover:bg-white/[0.07]"><CalendarCheck size={18} />Free consultation</Link>
+            <StoryVideoButton label="Watch our video" tone="dark" />
+          </div>
+          <p className="rise mt-9 flex items-center gap-2 text-sm text-white/50" style={{ animationDelay: '900ms' }}><MapPin size={15} />{contact.location} · building since 2023</p>
+
+          {/* phones and tablets: the four pillars as a compact grid */}
+          <div className="rise mt-10 grid grid-cols-2 gap-3 lg:hidden" style={{ animationDelay: '1000ms' }}>
+            {pillars.map(p => <PillarNode key={p.name} p={p} compact />)}
+          </div>
+        </div>
+
+        <div className="relative hidden lg:block" aria-label="The TEKMEN Revolution ecosystem">
+          <EcosystemMap desktop={desktop} />
         </div>
       </Container>
+      </div>
+
+      <div className="rise absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold text-white/45 md:flex" style={{ animationDelay: '1.4s' }} aria-hidden>
+        <span className="relative h-9 w-5 rounded-full border border-white/25"><span className="bob absolute left-[7px] top-2 h-1.5 w-1 rounded-full bg-white/70" style={{ animationDuration: '1.8s' }} /></span>
+        Scroll
+      </div>
     </section>
   )
 }

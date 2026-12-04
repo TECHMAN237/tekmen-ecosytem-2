@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { existsSync, statSync } from 'node:fs'
@@ -23,4 +23,41 @@ function sisterSites(): Plugin {
     configurePreviewServer: s => { s.middlewares.use(mw(join(s.config.root, 'dist'))) },
   }
 }
-export default defineConfig({ plugins: [react(), tailwindcss(), sisterSites()] })
+
+// Runs the serverless functions in /api (the same files Vercel deploys) inside `npm run dev`,
+// so the admin dashboard works locally without the Vercel CLI.
+const API_ROUTES = new Set(['ai', 'ai-image', 'site-preview', 'media-proxy', 'status', 'chat'])
+function devApi(): Plugin {
+  let server: ViteDevServer
+  return {
+    name: 'dev-api-functions',
+    configureServer(s) {
+      server = s
+      // Without Supabase variables the dashboard runs in local demo mode (see src/admin/demo.ts);
+      // let the website-preview endpoints work for it. Not active under tests or on Vercel.
+      if (!(process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL) && !process.env.VITEST) process.env.TEKMEN_DEV_DEMO = '1'
+      s.middlewares.use(async (req, res, next) => {
+        const m = (req.url || '').split('?')[0].match(/^\/api\/([a-z-]+)\/?$/)
+        if (!m || !API_ROUTES.has(m[1])) return next()
+        try {
+          const mod = await server.ssrLoadModule(`/api/${m[1]}.ts`)
+          await mod.default(req, res)
+        } catch (e) {
+          console.error(e)
+          if (!res.headersSent) { res.statusCode = 500; res.end(JSON.stringify({ error: 'Dev API error' })) }
+        }
+      })
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  // Make server-only variables from .env / .env.local visible to the /api functions in dev.
+  // (Only VITE_* variables are ever exposed to browser code.)
+  const all = loadEnv(mode, process.cwd(), '')
+  for (const [k, v] of Object.entries(all)) if (process.env[k] === undefined) process.env[k] = v
+  return {
+    plugins: [react(), tailwindcss(), sisterSites(), devApi()],
+    build: { chunkSizeWarningLimit: 700 },
+  }
+})

@@ -1,67 +1,306 @@
 @import "tailwindcss";
+
+/* ============================================================================================
+   TEKMEN design tokens. Brand colours are unchanged; the four pillar colours were already used
+   by the hero diagram and are now named so the whole site can use them consistently.
+   ============================================================================================ */
 @theme {
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --color-navy: #101A39; --color-ink: #0B1533; --color-royal: #315FEA; --color-violet: #7654E8; --color-mist: #F5F7FB; --color-cyan-hi: #5CD6F2;
+  --color-night: #0c1124;
+  /* pillar accents (from the existing hero diagram) */
+  --color-agency: #315FEA; --color-innovation: #5CD6F2; --color-team: #7654E8; --color-community: #8aa4ff;
+
+  /* Motion: strong curves (Emil Kowalski) instead of the weak built-ins. Every `transition`
+     utility in the project now uses the strong ease-out by default. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  --default-transition-duration: 200ms;
 }
+:root {
+  --ease-xena: cubic-bezier(.22, 1, .36, 1);
+  --grad-xena: linear-gradient(110deg, #b49cff 0%, #7fa0ff 48%, #5CD6F2 100%);
+  --dur-press: 140ms;     /* button press feedback */
+  --dur-ui: 200ms;        /* hover, menus */
+  --dur-reveal: 700ms;    /* marketing scroll reveals */
+  --shadow-card: 0 1px 2px rgba(16, 26, 57, .05), 0 10px 30px -18px rgba(16, 26, 57, .28);
+  --shadow-card-hover: 0 1px 2px rgba(16, 26, 57, .05), 0 28px 50px -26px rgba(49, 95, 234, .45);
+}
+
+/* ---------------------------------------------------------------- base & typography ---- */
 html { scroll-behavior: smooth; }
-body { font-family: var(--font-sans); color: #1b2447; background: #fff; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); color: #1b2447; background: #fff; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
+p, li { text-wrap: pretty; }
+::selection { background: rgba(118, 84, 232, .22); }
+:focus-visible { outline: 2px solid var(--color-royal); outline-offset: 3px; border-radius: 6px; }
+
+.display { font-size: clamp(2.6rem, 4.3vw, 3.9rem); line-height: 1.04; letter-spacing: -0.038em; font-weight: 800; }
+.h-section { font-size: clamp(1.95rem, 3.2vw, 2.75rem); line-height: 1.06; letter-spacing: -0.032em; font-weight: 800; }
+.lede { font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.65; }
+
 .grad-text { background: linear-gradient(90deg, #7fa0ff, #b49cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .grad-btn { background: linear-gradient(90deg, var(--color-royal), var(--color-violet)); }
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
-.reveal.in { opacity: 1; transform: none; }
-@keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
-@keyframes dash { to { stroke-dashoffset: -24 } }
-.float { animation: float 6s ease-in-out infinite; }
-.dash { stroke-dasharray: 4 8; animation: dash 3s linear infinite; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .float, .dash { animation: none; }
-}
-:focus-visible { outline: 2px solid var(--color-royal); outline-offset: 2px; border-radius: 6px; }
+.dotgrid { background-image: radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%); }
 
-/* ---------- Motion system ---------- */
-.reveal.left { transform: translateX(-28px); } .reveal.right { transform: translateX(28px); } .reveal.zoom { transform: scale(.92); }
+/* Elevation for cards: brand-tinted rather than flat grey. */
+.card { background: #fff; border: 1px solid rgba(16, 26, 57, .08); box-shadow: var(--shadow-card); transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out), border-color 200ms ease; }
+.card-media { transition: transform 500ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); border-color: rgba(49, 95, 234, .22); }
+  .card-lift:hover .card-media { transform: scale(1.04); }
+  .card-lift:hover .card-arrow { transform: translate(2px, -2px); }
+}
+.card-arrow { transition: transform var(--dur-ui) var(--ease-out); }
+
+/* ---------------------------------------------------------------------- buttons ---- */
+/* Press feedback on every pressable element: subtle, fast, interruptible (a transition). */
+.press { transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), background-color var(--dur-ui) ease, color var(--dur-ui) ease, border-color var(--dur-ui) ease, filter var(--dur-ui) ease; }
+.press:active { transform: scale(0.97); }
+.shine { position: relative; overflow: hidden; }
+.shine::after { content: ""; position: absolute; top: 0; left: -75%; width: 50%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255,255,255,.3), transparent); transform: translateX(0) skewX(-20deg); transition: transform 700ms var(--ease-out); pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .shine:hover::after { transform: translateX(410%) skewX(-20deg); } }
+
+/* Nav link underline grows from the centre. */
+.link-u { position: relative; }
+.link-u::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 4px; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transition: transform 240ms var(--ease-out); }
+.link-u.active::after { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) { .link-u:hover::after { transform: scaleX(1); } }
+
+/* ------------------------------------------------------------- scroll reveals ---- */
+/* One reveal style for the whole site, fired once. Stagger comes from inline delays. */
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out); }
 .reveal.in { opacity: 1; transform: none; }
-@keyframes drift { 0%,100% { transform: translate(0,0) scale(1) } 33% { transform: translate(40px,-30px) scale(1.12) } 66% { transform: translate(-30px,25px) scale(.95) } }
-@keyframes shimmer { to { background-position: 200% center } }
+/* Large photographs open with a clip-path wipe instead (marketing-only recipe). */
+.reveal-img { clip-path: inset(0 0 100% 0); transition: clip-path 1000ms var(--ease-in-out); }
+.reveal-img > img { transform: scale(1.08); transition: transform 1400ms var(--ease-out); }
+.reveal-img.in { clip-path: inset(0 0 0 0); }
+.reveal-img.in > img { transform: none; }
+
+/* ----------------------------------------------------------- page-load sequence ---- */
+@keyframes rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+@keyframes line-up { from { transform: translateY(105%) } to { transform: none } }
+@keyframes node-in { from { opacity: 0; transform: scale(.9) } to { opacity: 1; transform: none } }
+@keyframes draw { from { stroke-dashoffset: var(--len, 200) } to { stroke-dashoffset: 0 } }
+@keyframes pagein { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes slidedown { from { transform: translateY(-100%) } to { transform: none } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-8px) } to { opacity: 1; transform: none } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(8px) scale(.96) } to { opacity: 1; transform: none } }
+@keyframes word-in { from { opacity: 0; transform: translateY(40%); filter: blur(3px) } to { opacity: 1; transform: none; filter: blur(0) } }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+
+.rise { opacity: 0; animation: rise 800ms var(--ease-out) forwards; }
+.line-mask { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.line-mask > span { display: block; animation: line-up 900ms var(--ease-out) both; }
+.node-in { transform-box: fill-box; transform-origin: center; animation: node-in 700ms var(--ease-out) both; }
+.draw { stroke-dasharray: var(--len, 200); animation: draw 900ms var(--ease-in-out) both; }
+
+.nav-in { animation: slidedown 600ms var(--ease-out) both; }
+.menu-in { animation: menu-in 220ms var(--ease-out) both; }
+/* Popovers grow from their trigger (bottom-right launcher), never from scale(0). */
+.pop { transform-origin: bottom right; animation: panel-in 240ms var(--ease-out) both; }
+.word-in { animation: word-in 420ms var(--ease-out) both; }
+/* Modals are not anchored to a trigger, so they stay centred (exempt from origin-aware scaling). */
+@keyframes modal-in { from { opacity: 0; transform: scale(.97) } to { opacity: 1; transform: none } }
+.modal-in { animation: modal-in 220ms var(--ease-out) both; }
+.fade-in { animation: fade 200ms ease both; }
+
+/* ------------------------------------------------------------------- ambient ---- */
+@keyframes spin-slow { to { transform: rotate(360deg) } }
 @keyframes marquee { to { transform: translateX(-50%) } }
 @keyframes marquee-rev { from { transform: translateX(-50%) } to { transform: translateX(0) } }
-@keyframes ring { 0% { transform: scale(.9); opacity: .55 } 100% { transform: scale(1.35); opacity: 0 } }
-@keyframes rise { from { opacity: 0; transform: translateY(26px) } to { opacity: 1; transform: none } }
-@keyframes pagein { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
-@keyframes slidedown { from { transform: translateY(-100%) } to { transform: none } }
-@keyframes pop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.06) } 100% { transform: scale(1); opacity: 1 } }
-@keyframes blink { 50% { opacity: 0 } }
 @keyframes dots { 0%,80%,100% { transform: translateY(0); opacity: .4 } 40% { transform: translateY(-4px); opacity: 1 } }
-@keyframes spin-slow { to { transform: rotate(360deg) } }
-@keyframes badgein { from { opacity: 0; transform: perspective(900px) rotateY(-70deg) scale(.9) } to { opacity: 1; transform: perspective(900px) rotateY(0) scale(1) } }
-@keyframes confetti { 0% { transform: translateY(-10px) rotate(0); opacity: 1 } 100% { transform: translateY(420px) rotate(720deg); opacity: 0 } }
-.blob { animation: drift 18s ease-in-out infinite; }
-.shimmer-text { background: linear-gradient(90deg, #8aa4ff, #c4b0ff, #5CD6F2, #8aa4ff); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 6s linear infinite; }
-.marquee { display: flex; width: max-content; animation: marquee 40s linear infinite; }
-.marquee.rev { animation-name: marquee-rev; animation-duration: 48s; }
-.marquee-wrap:hover .marquee { animation-play-state: paused; }
-.rise { opacity: 0; animation: rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
-.page-in { animation: pagein .45s ease both; }
-.nav-in { animation: slidedown .6s cubic-bezier(.2,.7,.2,1) both; }
-.pop { animation: pop .5s cubic-bezier(.2,.9,.3,1.3) both; }
-.caret { display: inline-block; width: 3px; height: 1em; margin-left: 3px; background: #5CD6F2; vertical-align: -0.12em; animation: blink 1s steps(1) infinite; }
-.dotgrid { background-image: radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%); }
-.pulse-ring::before, .pulse-ring::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 2px solid #7654E8; animation: ring 2.4s ease-out infinite; }
+@keyframes ring { 0% { transform: scale(.9); opacity: .55 } 100% { transform: scale(1.35); opacity: 0 } }
+.spin-slow { transform-box: view-box; transform-origin: 240px 240px; animation: spin-slow 90s linear infinite; }
+.marquee { display: flex; width: max-content; animation: marquee 48s linear infinite; }
+.marquee.rev { animation-name: marquee-rev; animation-duration: 56s; }
+@media (hover: hover) and (pointer: fine) { .marquee-wrap:hover .marquee { animation-play-state: paused; } }
+/* The assistant launcher draws attention a few times on arrival, then stops. */
+.pulse-ring::before, .pulse-ring::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 2px solid #7654E8; animation: ring 2.4s ease-out 3; opacity: 0; }
 .pulse-ring::after { animation-delay: 1.2s; }
-.shine { position: relative; overflow: hidden; }
-.shine::after { content: ""; position: absolute; top: 0; left: -75%; width: 50%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); transition: left .7s ease; }
-.shine:hover::after { left: 130%; }
-.link-u { position: relative; } .link-u::after { content: ""; position: absolute; left: 50%; right: 50%; bottom: 4px; height: 2px; background: currentColor; transition: left .3s, right .3s; }
-.link-u:hover::after, .link-u.active::after { left: 18%; right: 18%; }
-.badge-in { animation: badgein .9s cubic-bezier(.2,.8,.2,1) both; }
-.confetti i { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 2px; animation: confetti 2.2s ease-in forwards; }
-.tilt { transition: transform .25s ease; transform-style: preserve-3d; will-change: transform; }
-.eyebrow-line::before { content: ""; display: inline-block; width: 0; height: 2px; margin-right: 10px; vertical-align: middle; background: currentColor; transition: width .8s ease .2s; }
-.in .eyebrow-line::before, .eyebrow-line.in::before { width: 28px; }
+
+/* Celebration (rare: once, after registering) */
+@keyframes badgein { from { opacity: 0; transform: perspective(900px) rotateY(-40deg) scale(.95) } to { opacity: 1; transform: perspective(900px) rotateY(0) scale(1) } }
+@keyframes confetti { 0% { transform: translateY(-10px) rotate(0); opacity: 1 } 100% { transform: translateY(420px) rotate(720deg); opacity: 0 } }
+.badge-in { animation: badgein 900ms var(--ease-out) both; }
+.confetti i { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 2px; animation: confetti 2.2s var(--ease-out) forwards; }
+
+/* ===================================================================== 3D MOTION LAYER ==== */
+/* Headline words flip up in 3D, one after another (page heroes, home hero). */
+.split3d { perspective: 800px; }
+/* Same entrance as the XENA AI statement section: blur + rise + rotateX. */
+.split3d .w { display: inline-block; transform-origin: 50% 100%; animation: word-rise 1000ms var(--ease-xena) both; }
+@keyframes word-rise { from { opacity: 0; filter: blur(8px); transform: translateY(70%) rotateX(-60deg) } to { opacity: 1; filter: none; transform: none } }
+
+.grad-words .w { background: linear-gradient(110deg, #b49cff 0%, #7fa0ff 48%, #5CD6F2 100%); background-size: 200%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: word-rise 1000ms var(--ease-xena) both, grad-shift 6s linear 1.5s infinite; }
+
+/* Sections and cards rise out of depth as they scroll into view (fired once). */
+.rise-3d { opacity: 0; transform: perspective(1200px) translateY(48px) rotateX(12deg) scale(.96); transform-origin: 50% 100%;
+  transition: opacity 900ms var(--ease-out), transform 1100ms var(--ease-out); }
+.rise-3d.in { opacity: 1; transform: none; }
+
+/* Pointer tilt: JS drives the transform (with easing) on fine pointers only. */
+.tilt3d { transform-style: preserve-3d; will-change: transform; }
+.tilt3d .z1 { transform: translateZ(24px); } .tilt3d .z2 { transform: translateZ(44px); } .tilt3d .z3 { transform: translateZ(70px); }
+.glare { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity 300ms ease;
+  background: radial-gradient(circle at 50% 0%, rgba(255,255,255,.55), transparent 55%); mix-blend-mode: soft-light; }
+
+/* Photo behind every page header: slow zoom (JS adds scroll parallax on the wrapper). */
+@keyframes kenburns { from { transform: scale(1.08) } to { transform: scale(1.2) translate3d(-2%, -1.5%, 0) } }
+.kenburns { animation: kenburns 26s ease-in-out infinite alternate; will-change: transform; }
+
+/* Aurora: large brand-coloured glows drifting behind dark sections. */
+@keyframes aurora-a { 0%,100% { transform: translate3d(0,0,0) scale(1) } 50% { transform: translate3d(8%, 6%, 0) scale(1.15) } }
+@keyframes aurora-b { 0%,100% { transform: translate3d(0,0,0) scale(1.1) } 50% { transform: translate3d(-10%, -4%, 0) scale(.95) } }
+.aurora-a { animation: aurora-a 16s ease-in-out infinite; will-change: transform; }
+.aurora-b { animation: aurora-b 20s ease-in-out infinite; will-change: transform; }
+
+/* Rotating gradient border for the main call to action. */
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes spin-angle { to { --angle: 360deg } }
+.cta-ring { position: relative; }
+/* Only a 2px ring is visible (masked), so the button keeps its own gradient and readable label. */
+.cta-ring::before { content: ""; position: absolute; inset: 0; padding: 2px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--angle), #5CD6F2, #315FEA, #7654E8, #8aa4ff, #5CD6F2); animation: spin-angle 4s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+/* Floating badges / chips around visuals. */
+@keyframes bob { 0%,100% { transform: translate3d(0,0,0) } 50% { transform: translate3d(0,-10px,0) } }
+.bob { animation: bob 6s ease-in-out infinite; }
+
+/* Stacking step cards (position:sticky, JS scales the ones being covered). */
+.stack-card { position: sticky; transform-origin: 50% 0%; will-change: transform; }
+
+/* Page transition: content tilts up into place. */
+@keyframes pagein3d { from { opacity: 0; transform: perspective(1400px) translateY(18px) rotateX(4deg) } to { opacity: 1; transform: none } }
+.page-in { animation: pagein3d 450ms var(--ease-out) both; transform-origin: 50% 0%; }
+
+/* -------------------------------------------------------- reduced motion ---- */
+/* Fewer and gentler, not zero: keep opacity fades that help comprehension, drop movement. */
 @media (prefers-reduced-motion: reduce) {
-  .blob, .shimmer-text, .marquee, .rise, .page-in, .nav-in, .pop, .caret, .pulse-ring::before, .pulse-ring::after, .badge-in, .confetti i { animation: none !important; }
-  .rise { opacity: 1; } .tilt { transform: none !important; } .shine::after { display: none; }
-  .reveal.left, .reveal.right, .reveal.zoom { transform: none; }
+  html { scroll-behavior: auto; }
+  .reveal { transform: none; transition: opacity 300ms ease; }
+  .reveal-img { clip-path: none; transition: none; }
+  .reveal-img > img { transform: none; transition: none; }
+  .rise, .page-in, .menu-in, .pop, .word-in, .node-in, .modal-in { animation: fade 250ms ease both; }
+  .line-mask > span { animation: fade 250ms ease both; }
+  .draw { animation: none; stroke-dasharray: none; }
+  .nav-in, .marquee, .pulse-ring::before, .pulse-ring::after, .badge-in, .confetti i, .spin-slow { animation: none !important; }
+  .press:active { transform: none; }
+  .split3d .w { animation: fade 300ms ease both; }
+  .rise-3d { transform: none; transition: opacity 300ms ease; }
+  .kenburns, .aurora-a, .aurora-b, .bob, .cta-ring::before { animation: none !important; }
+  .stack-card { transform: none !important; }
+  .card, .card-media, .card-arrow { transition: box-shadow 200ms ease, border-color 200ms ease; }
+}
+
+/* =================================================================== XENA MOTION LAYER ==== */
+/* Reproduces the motion design of the XENA AI statement section, in TEKMEN colours.            */
+@keyframes grad-shift { to { background-position: 200% } }
+@keyframes ring-pulse { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.7) } 30% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%,-50%) scale(1.1) } }
+@keyframes enter-up { from { opacity: 0; filter: blur(6px); transform: translateY(30px) } to { opacity: 1; filter: none; transform: none } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(12px) scale(.92) } to { opacity: 1; transform: none } }
+@keyframes float-y { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 rgba(92,214,242,.7) } 100% { box-shadow: 0 0 0 12px rgba(92,214,242,0) } }
+@keyframes node-glow { 0%,100% { opacity: .55; transform: scale(.85) } 50% { opacity: 1; transform: scale(1.15) } }
+@keyframes node-ring { 0% { opacity: .7; transform: scale(1) } 100% { opacity: 0; transform: scale(3.2) } }
+@keyframes wave-bar { 0%,100% { height: 18% } 50% { height: 100% } }
+@keyframes dash-flow { to { stroke-dashoffset: -40 } }
+
+.grad-anim { background: var(--grad-xena); background-size: 200%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: grad-shift 6s linear infinite; }
+
+/* Section-title words revealed on scroll (WordsIn in ui.tsx). */
+.words-in { perspective: 800px; }
+.words-in .w { display: inline-block; opacity: 0; transform-origin: 50% 100%; }
+.words-in.is-visible .w { animation: word-rise 1000ms var(--ease-xena) calc(var(--i) * 90ms) both; }
+
+/* Pointer spotlight: JS (useSpotlight) writes --mx / --my on the element. */
+.spot { --mx: 50%; --my: 50%; }
+.spot::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgba(91,140,255,.2), transparent 65%); }
+.spot-light::before { background: radial-gradient(360px circle at var(--mx) var(--my), rgba(49,95,234,.09), transparent 65%); }
+
+/* Faint masked grid and pulsing rings behind dark sections. */
+.xs-grid { position: absolute; inset: 0; pointer-events: none; background-size: 60px 60px;
+  background-image: linear-gradient(rgba(130,160,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(130,160,255,.09) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(60% 60% at 50% 50%, #000, transparent 75%); mask-image: radial-gradient(60% 60% at 50% 50%, #000, transparent 75%); }
+.xs-rings { position: absolute; pointer-events: none; }
+.xs-rings i { position: absolute; top: 50%; left: 50%; border: 1px solid rgba(120,150,255,.18); border-radius: 50%; transform: translate(-50%,-50%); animation: ring-pulse 7s ease-out infinite; }
+.xs-rings i:nth-child(1) { width: 500px; height: 500px; }
+.xs-rings i:nth-child(2) { width: 780px; height: 780px; animation-delay: 2.3s; }
+.xs-rings i:nth-child(3) { width: 1060px; height: 1060px; animation-delay: 4.6s; }
+.xs-rings.sm i:nth-child(1) { width: 300px; height: 300px; } .xs-rings.sm i:nth-child(2) { width: 460px; height: 460px; } .xs-rings.sm i:nth-child(3) { width: 620px; height: 620px; }
+/* A single glowing network node: TEKMEN's image is the connection / network (one node that links to many). */
+.xs-node { position: absolute; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 0 22%, #5CD6F2 45%, rgba(118,84,232,.9) 100%);
+  box-shadow: 0 0 22px 4px rgba(92,214,242,.55), 0 0 60px 12px rgba(118,84,232,.35); animation: node-glow 3.7s ease-in-out infinite; }
+.xs-node::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 1px solid rgba(92,214,242,.6); animation: node-ring 3.7s ease-out infinite; }
+.xs-node-sm { width: 9px; height: 9px; }
+
+/* The statement section itself. */
+.xs { position: relative; overflow: hidden; color: #fff; background: radial-gradient(80% 70% at 50% 0, #0d1550 0%, #03051a 70%); }
+.xs-title .w { display: inline-block; opacity: 0; }
+.xs.is-visible .xs-title .w { animation: word-rise 1s var(--ease-xena) calc(var(--i) * .22s) both; }
+.xs.is-visible .xs-title .grad-anim { animation: word-rise 1s var(--ease-xena) calc(var(--i) * .22s) both, grad-shift 6s linear 1.5s infinite; }
+.xs-flow { opacity: 0; transform: translateY(30px); }
+.xs.is-visible .xs-flow { animation: enter-up 1s var(--ease-xena) .9s forwards; }
+.xs-glass { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.xs-mic { animation: pulse-dot 2s infinite; }
+.xs-wave { display: flex; align-items: center; gap: 3px; height: 34px; }
+.xs-wave i { width: 3px; height: 30%; border-radius: 3px; background: var(--grad-xena); animation: wave-bar 1.1s ease-in-out calc(var(--k) * 80ms) infinite; }
+.xs-core { position: relative; animation: float-y 4s ease-in-out infinite; box-shadow: 0 0 50px rgba(91,140,255,.8); }
+.xs-core > svg { animation: spin 6s linear infinite; }
+.xs-core::before, .xs-core::after { content: ""; position: absolute; top: 50%; width: 60px; height: 2px; background: linear-gradient(90deg, rgba(92,214,242,.9), transparent); }
+.xs-core::before { right: 100%; transform: scaleX(-1); }
+.xs-core::after { left: 100%; }
+.xs-chip { transition: transform .35s var(--ease-xena), border-color .3s ease; }
+@media (hover: hover) and (pointer: fine) { .xs-chip:hover { border-color: #5CD6F2; transform: translateX(8px); } }
+.xs.is-visible .xs-chip { animation: pop-in .6s var(--ease-xena) calc(var(--c) * .22s + 1.4s) both; }
+@media (max-width: 1023px) { .xs-core::before, .xs-core::after { display: none; } }
+@media (max-width: 800px) { .xs-rings i:nth-child(n+2) { display: none; } }
+
+/* Hero ecosystem map: connection lines carry a flowing dash. */
+.eco-line { stroke-dasharray: 3 5; animation: dash-flow 2.4s linear infinite; }
+.eco-node { transition: transform 300ms var(--ease-xena), border-color 200ms ease, background-color 200ms ease; }
+@media (hover: hover) and (pointer: fine) { .eco-node:hover { transform: translateY(-4px) scale(1.03); border-color: rgba(255,255,255,.35); background-color: rgba(255,255,255,.1); } }
+
+/* Service + project cards: gradient ring that appears on hover (masked so only the border shows). */
+.ring-hover { position: relative; }
+.ring-hover::after { content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; pointer-events: none; opacity: 0; z-index: 3;
+  background: conic-gradient(from var(--angle), #5CD6F2, #315FEA, #7654E8, #8aa4ff, #5CD6F2); transition: opacity 300ms ease;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (hover: hover) and (pointer: fine) { .ring-hover:hover::after { opacity: 1; animation: spin-angle 4s linear infinite; } }
+.svc-visual > * { transition: transform 500ms var(--ease-xena); }
+@media (hover: hover) and (pointer: fine) { .group:hover .svc-visual > * { transform: translateY(-4px) scale(1.03); } }
+.svc-pulse { animation: ring 2.4s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .split3d .w, .grad-words .w, .words-in .w, .xs-title .w, .xs-flow, .xs-chip { opacity: 1 !important; filter: none !important; transform: none !important; animation: none !important; }
+  .grad-anim, .xs-rings i, .xs-node, .xs-node::after, .xs-mic, .xs-wave i, .xs-core, .xs-core > svg, .eco-line, .svc-pulse, .ring-hover::after { animation: none !important; }
+}
+.grad-anim.grad-deep { background-image: linear-gradient(110deg, #315FEA 0%, #7654E8 55%, #315FEA 100%); }
+
+/* ============================================================== SCROLL CHOREOGRAPHY ==== */
+/* Lenis smooth scrolling (src/lib/scrollMotion.ts). Native smooth-scroll must be off while it runs. */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+html.scroll-locked { overflow: hidden; }
+
+/* A section that rises over the previous one: rounded top corners (radius animated through
+   --sheet-radius by GSAP) and a soft shadow cast on what it covers. */
+.sheet { border-top-left-radius: var(--sheet-radius, 28px); border-top-right-radius: var(--sheet-radius, 28px); overflow: hidden;
+  box-shadow: 0 -40px 80px -30px rgba(3, 5, 26, .55); transform-origin: 50% 0%; }
+.sheet > section:first-child { border-radius: inherit; }
+@media (prefers-reduced-motion: reduce) { .sheet { --sheet-radius: 24px; } }
+/* Service cards ("Solutions for real problems"): soft neutral shadow under each card, a little deeper on hover. */
+.svc-shadow { box-shadow: 0 10px 30px rgba(0, 0, 0, .12), 0 2px 8px rgba(0, 0, 0, .06); }
+@media (hover: hover) and (pointer: fine) {
+  .svc-shadow.card-lift:hover { box-shadow: 0 18px 44px rgba(0, 0, 0, .16), 0 4px 12px rgba(0, 0, 0, .08); }
 }

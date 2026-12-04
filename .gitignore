@@ -1,1 +1,17 @@
 node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+.vercel
+
+# Story video (Remotion): sources and renders are reproducible (npm run media / npm run render)
+video/node_modules/
+video/out/
+video/.cache/
+video/public/footage/
+video/public/music.mp3
+video/public/vo/
+video/public/projects/
+video/public/logo.png
+video/public/founder.jpg
