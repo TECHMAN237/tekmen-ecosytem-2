@@ -10,9 +10,9 @@ import { join } from 'node:path'
 function sisterSites(): Plugin {
   const mw = (root: string) => (req: any, _res: any, next: () => void) => {
     const url = (req.url || '').split('?')[0]
-    const m = url.match(/^\/sites\/(agency|innovation)\/(.*)$/)
+    const m = url.match(/^\/sites\/(agency|innovation)(?:\/(.*))?$/) // also /sites/agency without a trailing slash
     if (m) {
-      const file = join(root, 'sites', m[1], m[2])
+      const file = join(root, 'sites', m[1], m[2] || '')
       if (!(existsSync(file) && statSync(file).isFile())) req.url = `/sites/${m[1]}/index.html`
     }
     next()
@@ -59,5 +59,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), sisterSites(), devApi()],
     build: { chunkSizeWarningLimit: 700 },
+    // From main: dev server reachable on the network (e.g. previews behind a proxy). Dev only.
+    server: { host: '0.0.0.0', port: 3000, allowedHosts: true },
   }
 })
