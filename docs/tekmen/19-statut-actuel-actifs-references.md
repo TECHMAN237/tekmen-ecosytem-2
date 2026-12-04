@@ -27,7 +27,7 @@
 - Plateforme Community dédiée (après WhatsApp → Discord)
 - Système de profils membres TEKMEN
 - Système de badges et de reconnaissance
-- Assistant TEKMEN AI entièrement intégré
+- Assistant TEKMEN AI : implémenté (Gemini, déc. 2026) ; actif en production dès que `GEMINI_API_KEY` est ajoutée sur Vercel
 - Structure organisationnelle plus développée
 - Formalisation juridique
 - Bracelet IoT RAYDAR finalisé
