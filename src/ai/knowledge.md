@@ -1214,7 +1214,7 @@ Concept d'**assistant intelligent** qui rend l'écosystème plus facile à compr
 | Hackathons, compétitions | **TEKMEN Team** |
 | Apprentissage tech, collaboration, rejoindre des groupes | **TEKMEN Community** |
 
-> Statut : **concept / prévu** — un assistant entièrement intégré n'est pas encore établi. Ne pas le présenter comme opérationnel sans preuve d'implémentation.
+> Statut (décembre 2026) : **implémenté sur le site principal**, propulsé par Google Gemini via la route serveur `/api/chat` (clé `GEMINI_API_KEY` côté serveur uniquement). Base de connaissances générée à chaque build depuis les données du site et cette documentation (`src/ai/knowledge.md`). Sans clé configurée, le widget passe en mode guidé (réponses pré-écrites). Ne pas le présenter comme opérationnel en production tant que la clé n'est pas ajoutée sur Vercel.
 
 *Recommandation technique (ajoutée, non issue des sources) :* ne jamais exposer de clé API d'un fournisseur d'IA côté client ; passer par une fonction serveur (ex. route API / fonction serverless).
 
@@ -2404,7 +2404,7 @@ Identité    Branches    Humain      Produits    Infrastructure
 - Plateforme Community dédiée (après WhatsApp → Discord)
 - Système de profils membres TEKMEN
 - Système de badges et de reconnaissance
-- Assistant TEKMEN AI entièrement intégré
+- Assistant TEKMEN AI : implémenté (Gemini, déc. 2026) ; actif en production dès que `GEMINI_API_KEY` est ajoutée sur Vercel
 - Structure organisationnelle plus développée
 - Formalisation juridique
 - Bracelet IoT RAYDAR finalisé
