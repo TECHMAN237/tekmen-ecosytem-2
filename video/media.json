@@ -1,0 +1,16 @@
+{
+  "note": "Royalty-free sources only (Pexels License, Mixkit Free License). `npm run media` downloads, trims and compresses these into public/footage (git-ignored) and writes CREDITS.md.",
+  "clips": [
+    { "key": "origin-coding", "source": "pexels", "id": 7942759, "start": 1, "duration": 7, "scene": "Origin: a young developer coding late at night" },
+    { "key": "hands-code", "source": "pexels", "id": 6330774, "start": 1, "duration": 5, "scene": "Origin / Innovation: hands typing code on a laptop" },
+    { "key": "designer", "source": "pexels", "id": 5197684, "start": 1, "duration": 5, "scene": "Many: a designer sketching on a tablet" },
+    { "key": "engineer", "source": "pexels", "id": 7858360, "start": 1, "duration": 5, "scene": "Many: an engineer working on electronics" },
+    { "key": "developer", "source": "pexels", "id": 7534473, "start": 1, "duration": 5, "scene": "Many: a developer at a laptop" },
+    { "key": "strategist", "source": "pexels", "id": 7165698, "start": 1, "duration": 5, "scene": "Many: a builder / strategist presenting" },
+    { "key": "agency-stylus", "source": "pexels", "id": 13687886, "start": 0.5, "duration": 5, "scene": "Pillar Agency: drawing with a stylus" },
+    { "key": "soldering", "source": "pexels", "id": 7314033, "start": 1, "duration": 5, "scene": "Pillar Innovation Solutions: soldering a circuit board" },
+    { "key": "team", "source": "mixkit", "id": 9187, "start": 1, "duration": 5, "scene": "Pillar Team: a team working together on a laptop" },
+    { "key": "community", "source": "pexels", "id": 9373132, "start": 1, "duration": 5, "scene": "Pillar Community: learning together in an electronics workshop" }
+  ],
+  "music": { "key": "music", "source": "mixkit-music", "id": 79, "title": "The Journey", "artist": "Ahjay Stelino", "genre": "Film Score", "url": "https://assets.mixkit.co/music/79/79.mp3", "page": "https://mixkit.co/free-stock-music/tag/cinematic/", "license": "Mixkit Stock Music Free License", "licenseUrl": "https://mixkit.co/license/#musicFree" }
+}
