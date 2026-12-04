@@ -1,2 +1,4 @@
 # The Remotion video project is not part of the website build (its renders live in public/video).
-video/
+# The leading slash anchors the pattern to the repo root: a bare "video/" would also exclude public/video/
+# (gitignore syntax matches a name at any depth), and the story video would 404 in production.
+/video/

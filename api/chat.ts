@@ -2,7 +2,7 @@
 // Body: { messages: [{ role: 'user' | 'assistant', content: string }, ...] } (last one from the user).
 // Limits: 12 messages of context, 1,000 characters per visitor message, per-IP rate limit.
 import { handler, readJson, HttpError, type Req } from './_lib/http.js'
-import { gemini, geminiModel, SYSTEM_INSTRUCTION } from './_lib/gemini.js'
+import { gemini, geminiModel, systemInstructionFor } from './_lib/gemini.js'
 
 const MAX_TURNS = 12
 const MAX_USER_CHARS = 1000
@@ -49,7 +49,7 @@ export default handler(['POST'], async (req, res) => {
     stream = await ai.models.generateContentStream({
       model: geminiModel(),
       contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
-      config: { systemInstruction: SYSTEM_INSTRUCTION, temperature: 0.4, maxOutputTokens: 800 },
+      config: { systemInstruction: systemInstructionFor(messages[messages.length - 1].content), temperature: 0.4, maxOutputTokens: 800 },
     })
   } catch (e) {
     console.error('[chat] Gemini request failed', e instanceof Error ? e.message : e)
