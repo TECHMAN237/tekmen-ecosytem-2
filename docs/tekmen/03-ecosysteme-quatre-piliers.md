@@ -9,7 +9,7 @@
                           │
      ┌──────────────┬─────┴──────┬────────────────┐
      │              │            │                │
-TEKMEN Agency  TEKMEN Innovation  TEKMEN Team   TEKMEN Community
+TEKMEN Revolution Agency  TEKMEN Innovation  TEKMEN Revolution Team   TEKMEN Revolution Community
 Digital        Solutions          Competitive   People &
 Presence       Technology         Innovation    Collaboration
                Solutions
@@ -18,10 +18,10 @@ Presence       Technology         Innovation    Collaboration
 | Pilier | Focus | Rôle |
 |---|---|---|
 | **TEKMEN Revolution** | Organisation mère | Identité centrale et structure de coordination |
-| **TEKMEN Agency** | *Digital Presence* | Services créatifs et digitaux |
+| **TEKMEN Revolution Agency** | *Digital Presence* | Services créatifs et digitaux |
 | **TEKMEN Innovation Solutions** | *Technology Solutions* | Développement technologique et innovation |
-| **TEKMEN Team** | *Competitive Innovation* | Compétitions, hackathons, représentation |
-| **TEKMEN Community** | *People & Collaboration* | Développement humain et communauté tech |
+| **TEKMEN Revolution Team** | *Competitive Innovation* | Compétitions, hackathons, représentation |
+| **TEKMEN Revolution Community** | *People & Collaboration* | Développement humain et communauté tech |
 
 Les quatre piliers ont des **identités visuelles et opérationnelles distinctes** tout en conservant une **identité de marque TEKMEN cohérente**.
 
@@ -34,7 +34,7 @@ C'est l'une des caractéristiques les plus importantes de TEKMEN.
 1. Une personne découvre TEKMEN via **Community**.
 2. Elle apprend et développe ses compétences techniques.
 3. Elle collabore sur des projets concrets.
-4. Elle rejoint **TEKMEN Team**.
+4. Elle rejoint **TEKMEN Revolution Team**.
 5. Elle participe à un hackathon ou un défi d'innovation.
 6. Un projet développé montre un potentiel commercial.
 7. **Innovation Solutions** peut explorer sa transformation en vrai produit.

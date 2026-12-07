@@ -12,6 +12,8 @@
 8. **Garder l'écosystème interconnecté** : un écosystème avec quatre capacités complémentaires, pas quatre organisations déconnectées.
 9. **TEKMEN ≠ RAYDAR** (et ≠ tout autre produit).
 10. **Récit fondateur** : le premier Techman est **Zali Steeve**, fondateur et CEO. Le récit utilise le concept **connexion / réseau** (« It started with one. Then came the connections. One Techman became many. »). TEKMEN est toujours présenté comme une réussite **collective**.
+11. **Noms officiels des branches** (décision du fondateur, décembre 2026) : TEKMEN Revolution est composé de quatre branches, **TEKMEN Innovation Solutions**, **TEKMEN Revolution Agency**, **TEKMEN Revolution Team** et **TEKMEN Revolution Community**. Toujours le nom complet quand il y a la place (textes, titres, voix off, documents) ; la forme courte (« Agency », « Team », « Community ») seulement pour résumer quand l'espace manque. Ne plus écrire « TEKMEN Agency / Team / Community ». Voir `00-INDEX.md`.
+12. **Personnes représentées** : TEKMEN Revolution est né au Cameroun. Les visuels qui représentent l'équipe, la Team, la Community ou les talents de TEKMEN (photos, vidéos, illustrations) montrent **uniquement des personnes noires**, y compris en arrière-plan. Vérifier toute la durée d'un clip, pas seulement sa miniature.
 
 ## B. Principes de travail
 

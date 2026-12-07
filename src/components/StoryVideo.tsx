@@ -1,32 +1,31 @@
-// "The story of TEKMEN Revolution" (≤ 60 s, rendered with Remotion from /video, see video/README.md).
-// Accessible modal player: focus trap, Esc to close, keyboard shortcuts, EN/FR captions toggle,
-// chapter markers, end-card calls to action. The video is only requested when the modal opens.
+// "The story of TEKMEN Revolution" (rendered with Remotion from /video, see video/README.md).
+// Accessible modal player: focus trap, Esc to close, keyboard shortcuts, English / French narration (English by
+// default; one file per language, same picture), EN/FR captions, chapter markers, end-card calls to action.
+// The video is only requested when the modal opens.
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Play, X, Captions, Users, Network, RotateCcw } from 'lucide-react'
+import { Play, X, Captions, Users, Network, RotateCcw, Languages } from 'lucide-react'
 import { scroller } from '../lib/scrollState'
 import { JOIN_COMMUNITY } from '../data/site'
+import { STORY_TIMING } from '../data/story-video.generated'
 
+type Voice = 'en' | 'fr'
 export const STORY_VIDEO = {
   title: 'The story of TEKMEN Revolution',
-  mp4: '/video/tekmen-story.mp4',
-  webm: '/video/tekmen-story.webm',
+  files: {
+    en: { mp4: '/video/tekmen-story.mp4', webm: '/video/tekmen-story.webm' },
+    fr: { mp4: '/video/tekmen-story.fr.mp4', webm: '/video/tekmen-story.fr.webm' },
+  } satisfies Record<Voice, { mp4: string; webm: string }>,
   poster: '/video/tekmen-story-poster.webp',
   captions: [{ lang: 'en', label: 'English', src: '/video/tekmen-story.en.vtt' }, { lang: 'fr', label: 'Français', src: '/video/tekmen-story.fr.vtt' }],
   chaptersVtt: '/video/tekmen-story.chapters.vtt',
 }
-// Keep in sync with video/src/timeline.ts (seconds).
-export const CHAPTERS = [
-  { id: 'origin', label: 'Origin', start: 0 },
-  { id: 'many', label: 'Many', start: 7 },
-  { id: 'ecosystem', label: 'Ecosystem', start: 15 },
-  { id: 'projects', label: 'Projects', start: 40 },
-  { id: 'join', label: 'Join', start: 50 },
-] as const
-const END_CARD_AT = 55.5 // the video's own end card (video/src/timeline.ts)
+// Timing comes from the video itself (video/src/timeline.ts → src/data/story-video.generated.ts, written by the render).
+export const CHAPTERS = STORY_TIMING.chapters
+const END_CARD_AT = STORY_TIMING.endCardAt // the video's own end card
 // Preferred first. If one fails to download or to decode on a device, the player falls back to the next.
-const SOURCES = [{ src: STORY_VIDEO.webm, type: 'video/webm' }, { src: STORY_VIDEO.mp4, type: 'video/mp4' }]
+const sourcesFor = (voice: Voice) => [{ src: STORY_VIDEO.files[voice].webm, type: 'video/webm' }, { src: STORY_VIDEO.files[voice].mp4, type: 'video/mp4' }]
 type ChapterId = (typeof CHAPTERS)[number]['id']
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -39,9 +38,11 @@ function Player({ startAt = 0, onClose }: { startAt?: number; onClose: () => voi
   const [t, setT] = useState(0)
   const [ended, setEnded] = useState(false)
   const [cc, setCc] = useState<'off' | 'en' | 'fr'>('en')
+  const [voice, setVoice] = useState<Voice>('en')
   const [failed, setFailed] = useState(false)
-  const [sources, setSources] = useState(SOURCES)
+  const [sources, setSources] = useState(() => sourcesFor('en'))
   const resumeAt = useRef(startAt)
+  const resumePlaying = useRef(true)
 
   // A file can download fine and still fail to decode on a given device (media error on <video>):
   // drop that format and retry with the next one from the same position. Download failures fire on
@@ -53,9 +54,21 @@ function Player({ startAt = 0, onClose }: { startAt?: number; onClose: () => voi
     const rest = v ? sources.filter(s => !v.currentSrc.endsWith(s.src)) : []
     if (!v || !rest.length || rest.length === sources.length) { setFailed(true); return }
     resumeAt.current = v.currentTime
+    resumePlaying.current = !v.paused
     setSources(rest)
   }
-  useEffect(() => { if (sources.length < SOURCES.length) video.current?.load() }, [sources]) // re-run source selection
+  const mounted = useRef(false)
+  useEffect(() => { if (mounted.current) video.current?.load(); mounted.current = true }, [sources]) // re-run source selection
+
+  // narration language: same picture, another file; keep the position and the play/pause state.
+  // Captions follow the narration unless they are off.
+  const switchVoice = (next: Voice) => {
+    if (next === voice) return
+    const v = video.current
+    if (v) { resumeAt.current = v.currentTime; resumePlaying.current = !v.paused && !v.ended }
+    setVoice(next); setFailed(false); setSources(sourcesFor(next))
+    setCc(c => (c === 'off' ? 'off' : next))
+  }
 
   // captions: exactly one track showing (or none)
   const applyCaptions = useCallback((mode: 'off' | 'en' | 'fr') => {
@@ -71,7 +84,7 @@ function Player({ startAt = 0, onClose }: { startAt?: number; onClose: () => voi
     return () => { video.current?.pause(); scroller.unlock(); prev?.focus?.() }
   }, [])
 
-  const seek = (s: number) => { const v = video.current; if (!v) return; v.currentTime = Math.max(0, Math.min(v.duration || 60, s)); setEnded(false); void v.play().catch(() => {}) }
+  const seek = (s: number) => { const v = video.current; if (!v) return; v.currentTime = Math.max(0, Math.min(v.duration || STORY_TIMING.duration, s)); setEnded(false); void v.play().catch(() => {}) }
   const go = (to: string) => { onClose(); navigate(to) }
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -92,6 +105,7 @@ function Player({ startAt = 0, onClose }: { startAt?: number; onClose: () => voi
     else if (k === 'arrowleft') { e.preventDefault(); seek(v.currentTime - 5) }
     else if (k === 'm') v.muted = !v.muted
     else if (k === 'c') setCc(c => (c === 'off' ? 'en' : c === 'en' ? 'fr' : 'off'))
+    else if (k === 'l') switchVoice(voice === 'en' ? 'fr' : 'en')
     else if (k === 'f') { if (document.fullscreenElement) void document.exitFullscreen(); else void v.requestFullscreen?.().catch(() => {}) }
   }
 
@@ -111,7 +125,12 @@ function Player({ startAt = 0, onClose }: { startAt?: number; onClose: () => voi
             <div className="grid aspect-video place-items-center p-8 text-center text-sm text-white/70">The video couldn't be loaded right now. Please try again in a moment.</div>
           ) : (
             <video ref={video} className="aspect-video w-full" controls autoPlay playsInline preload="metadata" poster={STORY_VIDEO.poster}
-              onLoadedMetadata={e => { applyCaptions(cc); if (resumeAt.current) e.currentTarget.currentTime = resumeAt.current }}
+              onLoadedMetadata={e => {
+                const v = e.currentTarget
+                applyCaptions(cc)
+                if (resumeAt.current) v.currentTime = resumeAt.current
+                if (resumePlaying.current) void v.play().catch(() => {}); else v.pause()
+              }}
               onTimeUpdate={e => setT(e.currentTarget.currentTime)} onEnded={() => setEnded(true)} onPlay={() => setEnded(false)}
               onError={onMediaError} aria-describedby={`${titleId}-desc`}>
               {sources.map(s => <source key={s.src} src={s.src} type={s.type} onError={onMediaError} />)}
@@ -141,14 +160,24 @@ function Player({ startAt = 0, onClose }: { startAt?: number; onClose: () => voi
               </button>
             ))}
           </nav>
-          <div role="group" aria-label="Captions" className="flex items-center gap-1 rounded-full bg-white/[0.07] p-1 text-xs font-semibold">
-            <Captions size={15} className="mx-1.5 text-white/60" aria-hidden />
-            {(['en', 'fr', 'off'] as const).map(m => (
-              <button key={m} type="button" onClick={() => setCc(m)} aria-pressed={cc === m} className={`rounded-full px-2.5 py-1 ${cc === m ? 'bg-white text-navy' : 'text-white/70 hover:text-white'}`}>{m === 'off' ? 'Off' : m.toUpperCase()}</button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="group" aria-label="Narration language" className="flex items-center gap-1 rounded-full bg-white/[0.07] p-1 text-xs font-semibold">
+              <Languages size={15} className="mx-1.5 text-white/60" aria-hidden />
+              <span className="sr-only">Voice</span>
+              {(['en', 'fr'] as const).map(m => (
+                <button key={m} type="button" onClick={() => switchVoice(m)} aria-pressed={voice === m} lang={m} aria-label={m === 'en' ? 'English narration' : 'Narration en français'}
+                  className={`rounded-full px-2.5 py-1 ${voice === m ? 'bg-white text-navy' : 'text-white/70 hover:text-white'}`}>{m.toUpperCase()}</button>
+              ))}
+            </div>
+            <div role="group" aria-label="Captions" className="flex items-center gap-1 rounded-full bg-white/[0.07] p-1 text-xs font-semibold">
+              <Captions size={15} className="mx-1.5 text-white/60" aria-hidden />
+              {(['en', 'fr', 'off'] as const).map(m => (
+                <button key={m} type="button" onClick={() => setCc(m)} aria-pressed={cc === m} className={`rounded-full px-2.5 py-1 ${cc === m ? 'bg-white text-navy' : 'text-white/70 hover:text-white'}`}>{m === 'off' ? 'Off' : m.toUpperCase()}</button>
+              ))}
+            </div>
           </div>
         </div>
-        <p id={`${titleId}-desc`} className="mt-2 px-1 text-[11px] text-white/45">Keyboard: Space or K play/pause · ← → 5 s · M mute · C captions · F full screen · Esc close</p>
+        <p id={`${titleId}-desc`} className="mt-2 px-1 text-[11px] text-white/45">Keyboard: Space or K play/pause · ← → 5 s · M mute · L narration EN/FR · C captions · F full screen · Esc close</p>
       </div>
     </div>
   )

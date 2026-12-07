@@ -23,11 +23,12 @@
 
 - **TEKMEN Revolution** est un **écosystème technologique** né au **Cameroun** (initiative démarrée en 2023), dirigé par son fondateur et CEO, **Zali Steeve** (le premier « Techman »).
 - Ce n'est **pas** une simple agence web, ni un groupe de freelances, ni un groupe WhatsApp.
-- Quatre piliers :
-  - **TEKMEN Agency** → *Digital Presence* (design graphique, vidéo, sites web, marketing digital).
-  - **TEKMEN Innovation Solutions** → *Technology Solutions* (apps web/mobiles, IA, IoT, plateformes, logiciels sur mesure).
-  - **TEKMEN Team** → *Competitive Innovation* (hackathons, compétitions, pitchs).
-  - **TEKMEN Community** → *People & Collaboration* (apprentissage, entraide, groupes tech).
+- Quatre branches (noms officiels, décision du fondateur en décembre 2026) :
+  - **TEKMEN Innovation Solutions** (branche principale) → *Technology Solutions* (apps web/mobiles, IA, IoT, plateformes, logiciels sur mesure).
+  - **TEKMEN Revolution Agency** → *Digital Presence* (design graphique, vidéo, sites web, marketing digital).
+  - **TEKMEN Revolution Team** → *Competitive Innovation* (hackathons, compétitions, pitchs).
+  - **TEKMEN Revolution Community** → *People & Collaboration* (apprentissage, entraide, groupes tech).
+- **Toujours le nom complet** quand il y a la place (textes, titres, voix off, documents). Forme courte (« Agency », « Team », « Community ») seulement pour résumer quand l'espace manque. Ne plus écrire « TEKMEN Agency / Team / Community ».
 - **RAYDAR** est un **projet** (sécurité des enfants) développé sous l'ombrelle TEKMEN — ce n'est **pas** TEKMEN.
 - **TEKMEN AI** est un **concept** d'assistant de navigation de l'écosystème.
 - Email officiel : `techmenrevolution@gmail.com`
@@ -58,7 +59,7 @@ Positionnement officiel :
 | Projet | Rôle | Référence |
 |---|---|---|
 | Site principal TEKMEN Revolution | Hub institutionnel de l'écosystème | Projet indépendant — URL officielle non encore communiquée |
-| TEKMEN Agency | Site des services digitaux | https://tekmen-revolution-za59.vercel.app/ — repo https://github.com/TECHMAN237/Tekmen-Revolution.git |
+| TEKMEN Revolution Agency | Site des services digitaux | https://tekmen-revolution-za59.vercel.app/ — repo https://github.com/TECHMAN237/Tekmen-Revolution.git |
 | TEKMEN Innovation Solutions | Site technologie / portfolio / « Build Your App » | repo https://github.com/TECHMAN237/innovation-solution.git |
 | RAYDAR | Projet sécurité enfants (plateforme + bracelet IoT) | Liste d'attente : https://raydar-orpin.vercel.app/ |
 
@@ -85,7 +86,8 @@ Supabase : schéma SQL, migrations, RLS, buckets Storage, policies Storage, Auth
 
 - L'utilisateur travaille principalement en **français** ; les contenus publics peuvent être en français et/ou en anglais.
 - Ton : professionnel, ambitieux mais crédible, centré sur l'impact réel.
-- Noms à écrire exactement : `TEKMEN Revolution`, `TEKMEN Agency`, `TEKMEN Innovation Solutions`, `TEKMEN Team`, `TEKMEN Community`, `TEKMEN AI`, `RAYDAR`.
+- Noms à écrire exactement : `TEKMEN Revolution`, `TEKMEN Innovation Solutions`, `TEKMEN Revolution Agency`, `TEKMEN Revolution Team`, `TEKMEN Revolution Community`, `TEKMEN AI`, `RAYDAR`.
+- Visuels (photos, vidéos) représentant l'équipe, la Team ou la Community : **uniquement des personnes noires**, y compris en arrière-plan ; fonds pas seulement bleus, avec un aspect naturel (voir `docs/tekmen/09`).
 
 ---
 

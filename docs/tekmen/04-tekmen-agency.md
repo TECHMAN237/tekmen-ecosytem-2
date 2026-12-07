@@ -1,8 +1,8 @@
-# 04 — TEKMEN Agency
+# 04 — TEKMEN Revolution Agency
 
 ## 1. Identité et raison d'être
 
-TEKMEN Agency est la **branche services digitaux et créatifs** de TEKMEN Revolution.
+TEKMEN Revolution Agency est la **branche services digitaux et créatifs** de TEKMEN Revolution.
 
 **Mission :** aider entreprises, entrepreneurs, organisations et marques à établir, améliorer et renforcer leur présence dans le monde digital.
 
@@ -65,7 +65,7 @@ Agency peut appuyer les aspects visuels et d'expérience utilisateur des produit
 
 ## 3. Agency vs Innovation Solutions (distinction stratégique)
 
-| | TEKMEN Agency | TEKMEN Innovation Solutions |
+| | TEKMEN Revolution Agency | TEKMEN Innovation Solutions |
 |---|---|---|
 | Focus | **Digital Presence** | **Technology Solutions** |
 | Exemples de besoins | Flyer promotionnel, gestion des réseaux sociaux, site web, campagne publicitaire | Application mobile, plateforme de gestion, système IoT, application avec IA |

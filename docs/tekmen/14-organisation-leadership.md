@@ -42,7 +42,7 @@ TEKMEN REVOLUTION
 │   ├── Partenariats
 │   └── Direction générale
 │
-├── TEKMEN AGENCY
+├── TEKMEN REVOLUTION AGENCY
 │   ├── Direction créative
 │   ├── Design graphique
 │   ├── Production vidéo
@@ -58,14 +58,14 @@ TEKMEN REVOLUTION
 │   ├── Ingénierie IoT
 │   └── Développement produit
 │
-├── TEKMEN TEAM
+├── TEKMEN REVOLUTION TEAM
 │   ├── Team leadership
 │   ├── Leadership technique
 │   ├── Coordination des compétitions
 │   ├── Leadership produit et business
 │   └── Membres
 │
-└── TEKMEN COMMUNITY
+└── TEKMEN REVOLUTION COMMUNITY
     ├── Coordination communautaire
     ├── Administrateurs de groupes
     ├── Modérateurs

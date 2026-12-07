@@ -79,6 +79,12 @@ Traduction française (adaptation) :
 
 > Le fondateur est nommé dans le récit, mais TEKMEN reste présenté comme une **réussite collective** : jamais l'œuvre d'une seule personne.
 
+Phrase clé du récit (formulation du fondateur, décembre 2026), à utiliser telle quelle juste après « He was the first Techman » (voix off de la vidéo « The Story of TEKMEN Revolution ») :
+
+> "One Techman became many Techmen, who shared the same single vision: to create a revolution through technology. And that is what gave birth to TEKMEN Revolution."
+
+> « Un Techman est devenu plusieurs Techmen, qui partageaient une seule et même vision : créer une révolution par la technologie. Et c'est ce qui a donné naissance à TEKMEN Revolution. »
+
 Signature :
 
 > **One Techman became many. Together, we are building a revolution.**

@@ -9,13 +9,28 @@
 | Origine | Cameroun |
 | Début de l'initiative | 2023 |
 | Nature | Écosystème technologique — innovation, transformation digitale, entrepreneuriat, communauté |
-| Piliers | TEKMEN Agency, TEKMEN Innovation Solutions, TEKMEN Team, TEKMEN Community |
+| Piliers | TEKMEN Revolution Agency, TEKMEN Innovation Solutions, TEKMEN Revolution Team, TEKMEN Revolution Community |
 | Email officiel | techmenrevolution@gmail.com |
 | Site principal | En développement (projet indépendant) |
 | Site Agency | https://tekmen-revolution-za59.vercel.app/ |
 | Repo Agency | https://github.com/TECHMAN237/Tekmen-Revolution.git |
 | Repo Innovation Solutions | https://github.com/TECHMAN237/innovation-solution.git |
 | Statut juridique (au 07/10/2026) | Informel, non immatriculé — à revérifier |
+
+## Noms officiels des branches (décision du fondateur, décembre 2026)
+
+TEKMEN Revolution est composé de **quatre branches** :
+
+| Nom complet (à utiliser dès qu'il y a la place) | Forme courte (seulement si l'espace manque : menu, badge, puce, schéma) | Focus |
+|---|---|---|
+| **TEKMEN Innovation Solutions** (branche principale) | Innovation Solutions | Technology Solutions |
+| **TEKMEN Revolution Agency** | Agency | Digital Presence |
+| **TEKMEN Revolution Team** | Team | Competitive Innovation |
+| **TEKMEN Revolution Community** | Community | People & Collaboration |
+
+- Ne plus écrire « TEKMEN Agency », « TEKMEN Team » ni « TEKMEN Community » : ce sont d'anciennes formes.
+- Dans un texte, un titre, une voix off, une présentation ou un document, **toujours le nom complet**, pour mettre la marque TEKMEN Revolution en valeur.
+- La forme courte (« Agency », « Team », « Community ») n'est admise que pour résumer quand la place manque, et seulement si le contexte TEKMEN Revolution est déjà clair.
 
 ## Plan de la documentation
 
@@ -49,10 +64,10 @@
 |---|---|
 | **TEKMEN Revolution** | L'organisation mère : écosystème technologique, identité centrale et coordination. |
 | **Techman** | Personne passionnée de technologie ; à l'origine, « un Techman » (le fondateur) est devenu « plusieurs Techmen ». |
-| **TEKMEN Agency** | Branche services digitaux et créatifs — *Digital Presence*. |
+| **TEKMEN Revolution Agency** | Branche services digitaux et créatifs — *Digital Presence*. |
 | **TEKMEN Innovation Solutions** | Branche développement technologique et produits — *Technology Solutions*. |
-| **TEKMEN Team** | Branche compétitive : hackathons, compétitions, pitchs — *Competitive Innovation*. |
-| **TEKMEN Community** | Branche humaine et collaborative — *People & Collaboration*. |
+| **TEKMEN Revolution Team** | Branche compétitive : hackathons, compétitions, pitchs — *Competitive Innovation*. |
+| **TEKMEN Revolution Community** | Branche humaine et collaborative — *People & Collaboration*. |
 | **TEKMEN AI** | Concept d'assistant intelligent qui guide les visiteurs dans l'écosystème. |
 | **RAYDAR** | Projet de technologie pour la sécurité des enfants (plateforme web + bracelet IoT GPS/GSM/SOS). |
 | **Code4Safety** | Contexte de compétition/projet dans lequel l'équipe RAYDAR a été constituée. |

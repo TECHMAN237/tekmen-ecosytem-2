@@ -1,6 +1,6 @@
 # TEKMEN AI knowledge base
 
-Generated 2026-12-04 by scripts/build-knowledge.mjs from the website's own data. Do not edit by hand.
+Generated 2026-12-07 by scripts/build-knowledge.mjs from the website's own data. Do not edit by hand.
 
 ## 1. Site map: link only to these paths (internal paths start with "/"; "/sites/..." are the Agency and Innovation Solutions sites)
 
@@ -210,13 +210,28 @@ Team experiences:
 | Origine | Cameroun |
 | Début de l'initiative | 2023 |
 | Nature | Écosystème technologique — innovation, transformation digitale, entrepreneuriat, communauté |
-| Piliers | TEKMEN Agency, TEKMEN Innovation Solutions, TEKMEN Team, TEKMEN Community |
+| Piliers | TEKMEN Revolution Agency, TEKMEN Innovation Solutions, TEKMEN Revolution Team, TEKMEN Revolution Community |
 | Email officiel | techmenrevolution@gmail.com |
 | Site principal | En développement (projet indépendant) |
 | Site Agency | https://tekmen-revolution-za59.vercel.app/ |
 | Repo Agency | https://github.com/TECHMAN237/Tekmen-Revolution.git |
 | Repo Innovation Solutions | https://github.com/TECHMAN237/innovation-solution.git |
 | Statut juridique (au 07/10/2026) | Informel, non immatriculé — à revérifier |
+
+#### Noms officiels des branches (décision du fondateur, décembre 2026)
+
+TEKMEN Revolution est composé de **quatre branches** :
+
+| Nom complet (à utiliser dès qu'il y a la place) | Forme courte (seulement si l'espace manque : menu, badge, puce, schéma) | Focus |
+|---|---|---|
+| **TEKMEN Innovation Solutions** (branche principale) | Innovation Solutions | Technology Solutions |
+| **TEKMEN Revolution Agency** | Agency | Digital Presence |
+| **TEKMEN Revolution Team** | Team | Competitive Innovation |
+| **TEKMEN Revolution Community** | Community | People & Collaboration |
+
+- Ne plus écrire « TEKMEN Agency », « TEKMEN Team » ni « TEKMEN Community » : ce sont d'anciennes formes.
+- Dans un texte, un titre, une voix off, une présentation ou un document, **toujours le nom complet**, pour mettre la marque TEKMEN Revolution en valeur.
+- La forme courte (« Agency », « Team », « Community ») n'est admise que pour résumer quand la place manque, et seulement si le contexte TEKMEN Revolution est déjà clair.
 
 #### Plan de la documentation
 
@@ -250,10 +265,10 @@ Team experiences:
 |---|---|
 | **TEKMEN Revolution** | L'organisation mère : écosystème technologique, identité centrale et coordination. |
 | **Techman** | Personne passionnée de technologie ; à l'origine, « un Techman » (le fondateur) est devenu « plusieurs Techmen ». |
-| **TEKMEN Agency** | Branche services digitaux et créatifs — *Digital Presence*. |
+| **TEKMEN Revolution Agency** | Branche services digitaux et créatifs — *Digital Presence*. |
 | **TEKMEN Innovation Solutions** | Branche développement technologique et produits — *Technology Solutions*. |
-| **TEKMEN Team** | Branche compétitive : hackathons, compétitions, pitchs — *Competitive Innovation*. |
-| **TEKMEN Community** | Branche humaine et collaborative — *People & Collaboration*. |
+| **TEKMEN Revolution Team** | Branche compétitive : hackathons, compétitions, pitchs — *Competitive Innovation*. |
+| **TEKMEN Revolution Community** | Branche humaine et collaborative — *People & Collaboration*. |
 | **TEKMEN AI** | Concept d'assistant intelligent qui guide les visiteurs dans l'écosystème. |
 | **RAYDAR** | Projet de technologie pour la sécurité des enfants (plateforme web + bracelet IoT GPS/GSM/SOS). |
 | **Code4Safety** | Contexte de compétition/projet dans lequel l'équipe RAYDAR a été constituée. |
@@ -342,6 +357,12 @@ Traduction française (adaptation) :
 > Nous sommes TEKMEN Revolution. »
 
 > Le fondateur est nommé dans le récit, mais TEKMEN reste présenté comme une **réussite collective** : jamais l'œuvre d'une seule personne.
+
+Phrase clé du récit (formulation du fondateur, décembre 2026), à utiliser telle quelle juste après « He was the first Techman » (voix off de la vidéo « The Story of TEKMEN Revolution ») :
+
+> "One Techman became many Techmen, who shared the same single vision: to create a revolution through technology. And that is what gave birth to TEKMEN Revolution."
+
+> « Un Techman est devenu plusieurs Techmen, qui partageaient une seule et même vision : créer une révolution par la technologie. Et c'est ce qui a donné naissance à TEKMEN Revolution. »
 
 Signature :
 
@@ -533,7 +554,7 @@ Son potentiel réside dans **les connexions entre ces dimensions**. Cette ambiti
                           │
      ┌──────────────┬─────┴──────┬────────────────┐
      │              │            │                │
-TEKMEN Agency  TEKMEN Innovation  TEKMEN Team   TEKMEN Community
+TEKMEN Revolution Agency  TEKMEN Innovation  TEKMEN Revolution Team   TEKMEN Revolution Community
 Digital        Solutions          Competitive   People &
 Presence       Technology         Innovation    Collaboration
                Solutions
@@ -542,10 +563,10 @@ Presence       Technology         Innovation    Collaboration
 | Pilier | Focus | Rôle |
 |---|---|---|
 | **TEKMEN Revolution** | Organisation mère | Identité centrale et structure de coordination |
-| **TEKMEN Agency** | *Digital Presence* | Services créatifs et digitaux |
+| **TEKMEN Revolution Agency** | *Digital Presence* | Services créatifs et digitaux |
 | **TEKMEN Innovation Solutions** | *Technology Solutions* | Développement technologique et innovation |
-| **TEKMEN Team** | *Competitive Innovation* | Compétitions, hackathons, représentation |
-| **TEKMEN Community** | *People & Collaboration* | Développement humain et communauté tech |
+| **TEKMEN Revolution Team** | *Competitive Innovation* | Compétitions, hackathons, représentation |
+| **TEKMEN Revolution Community** | *People & Collaboration* | Développement humain et communauté tech |
 
 Les quatre piliers ont des **identités visuelles et opérationnelles distinctes** tout en conservant une **identité de marque TEKMEN cohérente**.
 
@@ -558,7 +579,7 @@ C'est l'une des caractéristiques les plus importantes de TEKMEN.
 1. Une personne découvre TEKMEN via **Community**.
 2. Elle apprend et développe ses compétences techniques.
 3. Elle collabore sur des projets concrets.
-4. Elle rejoint **TEKMEN Team**.
+4. Elle rejoint **TEKMEN Revolution Team**.
 5. Elle participe à un hackathon ou un défi d'innovation.
 6. Un projet développé montre un potentiel commercial.
 7. **Innovation Solutions** peut explorer sa transformation en vrai produit.
@@ -610,11 +631,11 @@ Même si chaque pilier peut avoir son propre site, ses propres opérations et so
 > Team et Community **ne doivent pas être évalués uniquement sur le revenu immédiat** : ils construisent le capital humain, la visibilité et les capacités d'innovation.
 
 <!-- 04-tekmen-agency.md -->
-### 04 — TEKMEN Agency
+### 04 — TEKMEN Revolution Agency
 
 #### 1. Identité et raison d'être
 
-TEKMEN Agency est la **branche services digitaux et créatifs** de TEKMEN Revolution.
+TEKMEN Revolution Agency est la **branche services digitaux et créatifs** de TEKMEN Revolution.
 
 **Mission :** aider entreprises, entrepreneurs, organisations et marques à établir, améliorer et renforcer leur présence dans le monde digital.
 
@@ -677,7 +698,7 @@ Agency peut appuyer les aspects visuels et d'expérience utilisateur des produit
 
 #### 3. Agency vs Innovation Solutions (distinction stratégique)
 
-| | TEKMEN Agency | TEKMEN Innovation Solutions |
+| | TEKMEN Revolution Agency | TEKMEN Innovation Solutions |
 |---|---|---|
 | Focus | **Digital Presence** | **Technology Solutions** |
 | Exemples de besoins | Flyer promotionnel, gestion des réseaux sociaux, site web, campagne publicitaire | Application mobile, plateforme de gestion, système IoT, application avec IA |
@@ -882,11 +903,11 @@ Modèle prêt à l'emploi → `templates/fiche-projet-portfolio.md`.
 - Ne pas modifier ce dépôt sauf demande explicite.
 
 <!-- 06-tekmen-team.md -->
-### 06 — TEKMEN Team
+### 06 — TEKMEN Revolution Team
 
 #### 1. Identité et raison d'être
 
-TEKMEN Team est la **branche d'innovation compétitive** de TEKMEN Revolution.
+TEKMEN Revolution Team est la **branche d'innovation compétitive** de TEKMEN Revolution.
 
 **Mission :** représenter TEKMEN dans les compétitions technologiques et entrepreneuriales, et participer à des initiatives qui encouragent l'innovation concrète.
 
@@ -993,11 +1014,11 @@ Un projet tech peut nécessiter : réflexion produit, ingénierie frontend, ing�
 Modèle de fiche événement → `templates/fiche-evenement-competition.md`.
 
 <!-- 07-tekmen-community.md -->
-### 07 — TEKMEN Community
+### 07 — TEKMEN Revolution Community
 
 #### 1. Identité et raison d'être
 
-TEKMEN Community est la **branche humaine et collaborative** de TEKMEN Revolution. Elle rassemble les passionnés de technologie, **quels que soient leur niveau d'expérience ou leur spécialité**.
+TEKMEN Revolution Community est la **branche humaine et collaborative** de TEKMEN Revolution. Elle rassemble les passionnés de technologie, **quels que soient leur niveau d'expérience ou leur spécialité**.
 
 > La communauté doit être **plus qu'un ensemble de groupes WhatsApp**.
 
@@ -1049,7 +1070,7 @@ WhatsApp  →  Discord  →  Plateforme communautaire TEKMEN dédiée
 
 #### 4. Gestion et recrutement de bénévoles
 
-TEKMEN Community a envisagé de recruter des **administrateurs et modérateurs bénévoles** pour gérer les groupes WhatsApp spécialisés.
+TEKMEN Revolution Community a envisagé de recruter des **administrateurs et modérateurs bénévoles** pour gérer les groupes WhatsApp spécialisés.
 
 Responsabilités possibles :
 - accueillir les nouveaux membres ;
@@ -1134,10 +1155,10 @@ La présence digitale repose sur des **sites indépendants mais interconnectés*
 | # | Site | Rôle | État |
 |---|---|---|---|
 | 1 | **TEKMEN Revolution — site principal** | Hub institutionnel de l'écosystème | Projet indépendant, en développement |
-| 2 | **TEKMEN Agency** | Services digitaux et travail créatif | Existant : https://tekmen-revolution-za59.vercel.app/ |
+| 2 | **TEKMEN Revolution Agency** | Services digitaux et travail créatif | Existant : https://tekmen-revolution-za59.vercel.app/ |
 | 3 | **TEKMEN Innovation Solutions** | Solutions tech, produits, portfolio | Prévu (dépôt existant) |
-| 4 | **TEKMEN Team** | Membres, compétitions, projets, réalisations | Section du site principal au départ |
-| 5 | **TEKMEN Community** | Activités, groupes, membres, opportunités | Section du site principal au départ |
+| 4 | **TEKMEN Revolution Team** | Membres, compétitions, projets, réalisations | Section du site principal au départ |
+| 5 | **TEKMEN Revolution Community** | Activités, groupes, membres, opportunités | Section du site principal au départ |
 
 > Team et Community peuvent d'abord être des **sections du site principal** avant de devenir des plateformes indépendantes si nécessaire.
 > Principe : **ne pas forcer toutes les activités dans un seul site surdimensionné.**
@@ -1202,17 +1223,17 @@ Concept d'**assistant intelligent** qui rend l'écosystème plus facile à compr
 - What services do you provide?
 - What is TEKMEN Innovation Solutions?
 - I need a mobile application for my business. Who should I contact?
-- How can I join TEKMEN Community?
+- How can I join TEKMEN Revolution Community?
 - Does TEKMEN participate in hackathons?
 
 ##### Logique de routage
 
 | Demande du visiteur | Orientation |
 |---|---|
-| Marketing digital, visuels, vidéo, site vitrine, publicité | **TEKMEN Agency** |
+| Marketing digital, visuels, vidéo, site vitrine, publicité | **TEKMEN Revolution Agency** |
 | Application mobile/web, logiciel, IA, IoT, plateforme | **TEKMEN Innovation Solutions** |
-| Hackathons, compétitions | **TEKMEN Team** |
-| Apprentissage tech, collaboration, rejoindre des groupes | **TEKMEN Community** |
+| Hackathons, compétitions | **TEKMEN Revolution Team** |
+| Apprentissage tech, collaboration, rejoindre des groupes | **TEKMEN Revolution Community** |
 
 > Statut (décembre 2026) : **implémenté sur le site principal**, propulsé par Google Gemini via la route serveur `/api/chat` (clé `GEMINI_API_KEY` côté serveur uniquement). Base de connaissances générée à chaque build depuis les données du site et cette documentation (`src/ai/knowledge.md`). Sans clé configurée, le widget passe en mode guidé (réponses pré-écrites). Ne pas le présenter comme opérationnel en production tant que la clé n'est pas ajoutée sur Vercel.
 
@@ -1286,7 +1307,7 @@ L'esthétique doit communiquer une **organisation technologique crédible**.
 
 Visualisation centrale de l'écosystème :
 - **Au centre :** TEKMEN Revolution.
-- **Autour :** TEKMEN Agency, TEKMEN Innovation Solutions, TEKMEN Team, TEKMEN Community.
+- **Autour :** TEKMEN Revolution Agency, TEKMEN Innovation Solutions, TEKMEN Revolution Team, TEKMEN Revolution Community.
 - Les quatre piliers sont **visuellement connectés** à l'identité centrale.
 
 Éléments possibles :
@@ -1313,6 +1334,8 @@ Un **seul nœud de lumière** se connecte par des lignes lumineuses à d'autres 
 - Atmosphère professionnelle.
 - Les images **complètent** le contenu, elles ne lui font pas concurrence.
 - Éviter la même image partout si des sections différentes bénéficieraient d'images différentes.
+- **Pas seulement du bleu** (retour du fondateur, décembre 2026) : les fonds doivent aussi avoir l'air **naturels**. Mêler au bleu nuit de vraies images (paysages et villes d'Afrique, lumière naturelle, tons chauds) et garder des tons de peau naturels : le bleu → violet sert d'accent et d'étalonnage léger, il ne doit pas recouvrir les personnes.
+- **Personnes représentées** : uniquement des personnes noires pour l'équipe, la Team, la Community et les talents TEKMEN (y compris en arrière-plan). Vérifier un clip sur toute sa durée avant de l'utiliser.
 
 #### 5. Animations et interactions
 
@@ -1514,7 +1537,7 @@ Procédure lors de la modification d'un projet connecté à un Supabase existant
 
 | Projet | Dépôt |
 |---|---|
-| TEKMEN Agency | https://github.com/TECHMAN237/Tekmen-Revolution.git |
+| TEKMEN Revolution Agency | https://github.com/TECHMAN237/Tekmen-Revolution.git |
 | TEKMEN Innovation Solutions | https://github.com/TECHMAN237/innovation-solution.git |
 | Site principal TEKMEN Revolution | Projet indépendant — dépôt non communiqué dans les sources |
 
@@ -1906,7 +1929,7 @@ TEKMEN REVOLUTION
 │   ├── Partenariats
 │   └── Direction générale
 │
-├── TEKMEN AGENCY
+├── TEKMEN REVOLUTION AGENCY
 │   ├── Direction créative
 │   ├── Design graphique
 │   ├── Production vidéo
@@ -1922,14 +1945,14 @@ TEKMEN REVOLUTION
 │   ├── Ingénierie IoT
 │   └── Développement produit
 │
-├── TEKMEN TEAM
+├── TEKMEN REVOLUTION TEAM
 │   ├── Team leadership
 │   ├── Leadership technique
 │   ├── Coordination des compétitions
 │   ├── Leadership produit et business
 │   └── Membres
 │
-└── TEKMEN COMMUNITY
+└── TEKMEN REVOLUTION COMMUNITY
     ├── Coordination communautaire
     ├── Administrateurs de groupes
     ├── Modérateurs
@@ -2034,10 +2057,10 @@ Le nom doit être cohérent sur :
 | Correct | Rôle |
 |---|---|
 | TEKMEN Revolution | Organisation |
-| TEKMEN Agency | Pilier |
+| TEKMEN Revolution Agency | Pilier |
 | TEKMEN Innovation Solutions | Pilier |
-| TEKMEN Team | Pilier |
-| TEKMEN Community | Pilier |
+| TEKMEN Revolution Team | Pilier |
+| TEKMEN Revolution Community | Pilier |
 | TEKMEN AI | Concept d'assistant |
 | RAYDAR | Projet |
 
@@ -2133,8 +2156,8 @@ Préserver les designs de référence approuvés et les coordonnées officielles
 | It started with one. Then came the connections. | Ouverture storytelling (concept connexion / réseau) |
 | One Techman became many. And together, we came to create a revolution through technology. | Conclusion du récit fondateur |
 | Build technologies that matter. Solve problems that matter. Empower people. Create impact. | Philosophie |
-| Helping businesses build a stronger digital presence. | TEKMEN Agency |
-| Learn → Collaborate → Build → Grow Together | TEKMEN Community |
+| Helping businesses build a stronger digital presence. | TEKMEN Revolution Agency |
+| Learn → Collaborate → Build → Grow Together | TEKMEN Revolution Community |
 | Every child deserves to come home safe. / Chaque enfant mérite de rentrer chez lui en toute sécurité. | RAYDAR |
 | TEKMEN Revolution is not simply about what technology can do. It is about what people can build together through technology. | Conclusion institutionnelle |
 
@@ -2336,7 +2359,7 @@ Ne **jamais** inventer :
 - Construire un site principal professionnel
 
 #### Phase 2 — Développer les branches indépendantes
-- Améliorer et maintenir TEKMEN Agency
+- Améliorer et maintenir TEKMEN Revolution Agency
 - Construire le site Innovation Solutions
 - Développer la présentation de Team
 - Renforcer l'organisation de Community
@@ -2390,7 +2413,7 @@ Identité    Branches    Humain      Produits    Infrastructure
 - Distinction TEKMEN (organisation) / RAYDAR (projet)
 
 #### 2. Actifs existants
-- Site TEKMEN Agency (déployé sur Vercel)
+- Site TEKMEN Revolution Agency (déployé sur Vercel)
 - Dépôt GitHub Agency
 - Dépôt GitHub Innovation Solutions
 - Landing page liste d'attente RAYDAR
@@ -2414,7 +2437,7 @@ Identité    Branches    Humain      Produits    Infrastructure
 | Actif | Référence |
 |---|---|
 | Email officiel | techmenrevolution@gmail.com |
-| Site TEKMEN Agency | https://tekmen-revolution-za59.vercel.app/ |
+| Site TEKMEN Revolution Agency | https://tekmen-revolution-za59.vercel.app/ |
 | Repo Agency | https://github.com/TECHMAN237/Tekmen-Revolution.git |
 | Repo Innovation Solutions | https://github.com/TECHMAN237/innovation-solution.git |
 | RAYDAR (liste d'attente) | https://raydar-orpin.vercel.app/ |
@@ -2468,6 +2491,8 @@ Identité    Branches    Humain      Produits    Infrastructure
 8. **Garder l'écosystème interconnecté** : un écosystème avec quatre capacités complémentaires, pas quatre organisations déconnectées.
 9. **TEKMEN ≠ RAYDAR** (et ≠ tout autre produit).
 10. **Récit fondateur** : le premier Techman est **Zali Steeve**, fondateur et CEO. Le récit utilise le concept **connexion / réseau** (« It started with one. Then came the connections. One Techman became many. »). TEKMEN est toujours présenté comme une réussite **collective**.
+11. **Noms officiels des branches** (décision du fondateur, décembre 2026) : TEKMEN Revolution est composé de quatre branches, **TEKMEN Innovation Solutions**, **TEKMEN Revolution Agency**, **TEKMEN Revolution Team** et **TEKMEN Revolution Community**. Toujours le nom complet quand il y a la place (textes, titres, voix off, documents) ; la forme courte (« Agency », « Team », « Community ») seulement pour résumer quand l'espace manque. Ne plus écrire « TEKMEN Agency / Team / Community ». Voir `00-INDEX.md`.
+12. **Personnes représentées** : TEKMEN Revolution est né au Cameroun. Les visuels qui représentent l'équipe, la Team, la Community ou les talents de TEKMEN (photos, vidéos, illustrations) montrent **uniquement des personnes noires**, y compris en arrière-plan. Vérifier toute la durée d'un clip, pas seulement sa miniature.
 
 #### B. Principes de travail
 

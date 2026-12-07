@@ -1,8 +1,8 @@
-# 06 — TEKMEN Team
+# 06 — TEKMEN Revolution Team
 
 ## 1. Identité et raison d'être
 
-TEKMEN Team est la **branche d'innovation compétitive** de TEKMEN Revolution.
+TEKMEN Revolution Team est la **branche d'innovation compétitive** de TEKMEN Revolution.
 
 **Mission :** représenter TEKMEN dans les compétitions technologiques et entrepreneuriales, et participer à des initiatives qui encouragent l'innovation concrète.
 

@@ -57,7 +57,7 @@ L'esthétique doit communiquer une **organisation technologique crédible**.
 
 Visualisation centrale de l'écosystème :
 - **Au centre :** TEKMEN Revolution.
-- **Autour :** TEKMEN Agency, TEKMEN Innovation Solutions, TEKMEN Team, TEKMEN Community.
+- **Autour :** TEKMEN Revolution Agency, TEKMEN Innovation Solutions, TEKMEN Revolution Team, TEKMEN Revolution Community.
 - Les quatre piliers sont **visuellement connectés** à l'identité centrale.
 
 Éléments possibles :
@@ -84,6 +84,8 @@ Un **seul nœud de lumière** se connecte par des lignes lumineuses à d'autres 
 - Atmosphère professionnelle.
 - Les images **complètent** le contenu, elles ne lui font pas concurrence.
 - Éviter la même image partout si des sections différentes bénéficieraient d'images différentes.
+- **Pas seulement du bleu** (retour du fondateur, décembre 2026) : les fonds doivent aussi avoir l'air **naturels**. Mêler au bleu nuit de vraies images (paysages et villes d'Afrique, lumière naturelle, tons chauds) et garder des tons de peau naturels : le bleu → violet sert d'accent et d'étalonnage léger, il ne doit pas recouvrir les personnes.
+- **Personnes représentées** : uniquement des personnes noires pour l'équipe, la Team, la Community et les talents TEKMEN (y compris en arrière-plan). Vérifier un clip sur toute sa durée avant de l'utiliser.
 
 ## 5. Animations et interactions
 

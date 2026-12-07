@@ -1,8 +1,8 @@
-# 07 — TEKMEN Community
+# 07 — TEKMEN Revolution Community
 
 ## 1. Identité et raison d'être
 
-TEKMEN Community est la **branche humaine et collaborative** de TEKMEN Revolution. Elle rassemble les passionnés de technologie, **quels que soient leur niveau d'expérience ou leur spécialité**.
+TEKMEN Revolution Community est la **branche humaine et collaborative** de TEKMEN Revolution. Elle rassemble les passionnés de technologie, **quels que soient leur niveau d'expérience ou leur spécialité**.
 
 > La communauté doit être **plus qu'un ensemble de groupes WhatsApp**.
 
@@ -54,7 +54,7 @@ WhatsApp  →  Discord  →  Plateforme communautaire TEKMEN dédiée
 
 ## 4. Gestion et recrutement de bénévoles
 
-TEKMEN Community a envisagé de recruter des **administrateurs et modérateurs bénévoles** pour gérer les groupes WhatsApp spécialisés.
+TEKMEN Revolution Community a envisagé de recruter des **administrateurs et modérateurs bénévoles** pour gérer les groupes WhatsApp spécialisés.
 
 Responsabilités possibles :
 - accueillir les nouveaux membres ;

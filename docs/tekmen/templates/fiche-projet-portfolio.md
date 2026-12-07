@@ -1,6 +1,6 @@
 # Modèle — Fiche projet / étude de cas portfolio
 
-> À utiliser pour le portfolio de TEKMEN Innovation Solutions, la section Projects de TEKMEN Team ou toute présentation de projet. Ne remplir qu'avec des informations **vérifiées** ; laisser `[À COMPLÉTER]` sinon.
+> À utiliser pour le portfolio de TEKMEN Innovation Solutions, la section Projects de TEKMEN Revolution Team ou toute présentation de projet. Ne remplir qu'avec des informations **vérifiées** ; laisser `[À COMPLÉTER]` sinon.
 
 | Champ | Valeur |
 |---|---|

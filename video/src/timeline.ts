@@ -1,57 +1,112 @@
-// Single source of truth for timing, the voice-over script, EN/FR captions and chapters.
-// scripts/render.mjs turns `captions` and `chapters` into the WebVTT files used by the website player
-// (src/components/StoryVideo.tsx on the site keeps CHAPTERS in sync with this file).
+// Single source of truth: the voice-over script (EN + FR), and every time in the film computed from it.
+// The narration drives the picture: scripts/voiceover.mjs measures each recorded line and writes
+// vo-durations.generated.ts; scenes, on-screen moments, captions and chapters below follow those durations.
+// One picture serves both languages: each line gets the slot of its longer language (FR is usually longer).
+// scripts/render.mjs turns this into the WebVTT files and src/data/story-video.generated.ts for the website player.
+import { VO_DURATIONS } from './vo-durations.generated'
+
 export const FPS = 30
-export const DURATION = 60 // seconds
 export const s = (seconds: number) => Math.round(seconds * FPS)
+export type Lang = 'en' | 'fr'
+export const LANGS: Lang[] = ['en', 'fr']
 
-export const SCENES = {
-  origin: [0, 7], // a single node; a young developer coding at night
-  many: [7, 15], // the node connects; designer, engineer, developer, builder
-  ecosystem: [15, 24], // the nodes form the TEKMEN Revolution logo
-  pillars: [24, 40], // the four pillars
-  projects: [40, 50], // real projects in HUD frames
-  join: [50, 60], // the network spreads across Africa and the world; end card
-} as const
+type SceneId = 'origin' | 'many' | 'ecosystem' | 'pillars' | 'projects' | 'join'
 
-export const END_CARD_AT = 55.5
+/**
+ * The voice-over, one entry per recorded line (the captions use the same words).
+ * "|" marks a caption break inside a line (not spoken): captions split there, proportionally to the text length.
+ * Official branch names in full (docs/tekmen/00-INDEX.md): TEKMEN Innovation Solutions, TEKMEN Revolution Agency,
+ * TEKMEN Revolution Team, TEKMEN Revolution Community.
+ */
+export const CUES: { id: string; scene: SceneId; en: string; fr: string }[] = [
+  { id: 'one', scene: 'origin', en: 'It started with one person.', fr: 'Tout a commencé avec une seule personne.' },
+  { id: 'zali', scene: 'origin', en: 'Zali Steeve, a young Cameroonian with one question:| what if technology could solve the problems around us?', fr: 'Zali Steeve, un jeune Camerounais, avec une question :| et si la technologie pouvait résoudre les problèmes autour de nous ?' },
+  { id: 'first', scene: 'many', en: 'He was the first Techman.', fr: 'Il était le premier Techman.' },
+  { id: 'roles', scene: 'many', en: 'Then came a designer. An engineer. A developer. A builder.', fr: 'Puis sont venus un designer. Un ingénieur. Un développeur. Un bâtisseur.' },
+  // the founder's own sentence (December 2026), told across the Many → Ecosystem transition
+  { id: 'many', scene: 'many', en: 'One Techman became many Techmen,| who shared the same single vision:| to create a revolution through technology.', fr: 'Un Techman est devenu plusieurs Techmen,| qui partageaient une seule et même vision :| créer une révolution par la technologie.' },
+  { id: 'birth', scene: 'ecosystem', en: 'And that is what gave birth to TEKMEN Revolution.', fr: "Et c'est ce qui a donné naissance à TEKMEN Revolution." },
+  { id: 'agency', scene: 'pillars', en: 'TEKMEN Revolution Agency builds digital presence.', fr: 'TEKMEN Revolution Agency construit la présence digitale.' },
+  { id: 'innovation', scene: 'pillars', en: 'TEKMEN Innovation Solutions turns real problems into real technology,| from AI to connected devices.', fr: "TEKMEN Innovation Solutions transforme de vrais problèmes en vraie technologie,| de l'intelligence artificielle aux objets connectés." },
+  { id: 'team', scene: 'pillars', en: 'TEKMEN Revolution Team competes and innovates.', fr: 'TEKMEN Revolution Team concourt et innove.' },
+  { id: 'community', scene: 'pillars', en: 'And TEKMEN Revolution Community is where people learn and build together.', fr: "Et TEKMEN Revolution Community est le lieu où l'on apprend et construit ensemble." },
+  { id: 'projects', scene: 'projects', en: 'From child-safety technology to AI applications,| we build technology that matters.', fr: "Des technologies pour la sécurité des enfants aux applications d'IA,| nous construisons une technologie qui compte." },
+  { id: 'beginning', scene: 'join', en: 'This is only the beginning.', fr: "Ce n'est que le début." },
+  { id: 'coming', scene: 'join', en: "The revolution is coming,| and it's built by people like you.", fr: 'La révolution arrive,| et elle se construit avec des gens comme vous.' },
+  { id: 'join', scene: 'join', en: 'Join TEKMEN Revolution Community.', fr: 'Rejoignez TEKMEN Revolution Community.' },
+]
+
+/** What the narrator reads: no caption breaks, and "Tekmen" so the name is said as a word, not spelled out. */
+export const spoken = (text: string) => text.replace(/\|\s*/g, ' ').replace(/TEKMEN/g, 'Tekmen')
+const parts = (text: string) => text.split('|').map(p => p.trim())
+/** Where each caption part starts inside a line, as a fraction of the line (by text length). */
+const partFractions = (text: string) => { const p = parts(text), total = p.reduce((a, b) => a + b.length, 0); let acc = 0; return p.map(x => { const f = acc / total; acc += x.length; return f }) }
+
+/* ---------------------------------------------------------------------- layout */
+const LEAD = 0.6, GAP = 0.35, SCENE_GAP = 0.55, PROJECTS_MIN = 9, END_HOLD = 3.4
+const dur = (i: number, lang: Lang) => VO_DURATIONS[lang][i] ?? 2
+const slot = (i: number) => Math.max(dur(i, 'en'), dur(i, 'fr'))
+
+const starts: number[] = []
+const sceneStart: Partial<Record<SceneId, number>> = { origin: 0 }
+{
+  let t = LEAD, prevEnd = 0
+  CUES.forEach((c, i) => {
+    const prev = CUES[i - 1]
+    if (prev && prev.scene !== c.scene) {
+      // the cut comes just after the previous line; the projects scene lasts long enough for its five projects
+      let cut = prevEnd + 0.3
+      if (prev.scene === 'projects') cut = Math.max(cut, sceneStart.projects! + PROJECTS_MIN)
+      if (c.scene === 'ecosystem') t = prevEnd + GAP + 0.2 // that scene starts mid-line (see below)
+      else { sceneStart[c.scene] = cut; t = cut + SCENE_GAP }
+    }
+    starts.push(t)
+    prevEnd = t + slot(i)
+    t = prevEnd + GAP
+  })
+}
+const idx = (id: string) => CUES.findIndex(c => c.id === id)
+/** Line timing (seconds) in the picture. */
+export const cue = (id: string) => { const i = idx(id); return { start: starts[i], slot: slot(i), end: starts[i] + slot(i), en: dur(i, 'en'), fr: dur(i, 'fr') } }
+/** Moment (seconds) when caption part `k` of a line is spoken (English timing, the default language). */
+export const partAt = (id: string, k: number) => { const i = idx(id); return starts[i] + partFractions(CUES[i].en)[k] * dur(i, 'en') }
+
+// The Ecosystem scene begins as the narrator reaches "who shared the same single vision".
+sceneStart.ecosystem = partAt('many', 1) - 0.15
+export const DURATION = Math.ceil((cue('join').end + END_HOLD) * 10) / 10
+
+const order: SceneId[] = ['origin', 'many', 'ecosystem', 'pillars', 'projects', 'join']
+export const SCENES = Object.fromEntries(order.map((k, i) => [k, [sceneStart[k]!, i < order.length - 1 ? sceneStart[order[i + 1]]! : DURATION]])) as Record<SceneId, [number, number]>
+
+export const END_CARD_AT = cue('join').start - 0.5
 
 export const chapters = [
-  { id: 'origin', title: 'Origin', start: 0, end: 7 },
-  { id: 'many', title: 'Many', start: 7, end: 15 },
-  { id: 'ecosystem', title: 'Ecosystem', start: 15, end: 40 },
-  { id: 'projects', title: 'Projects', start: 40, end: 50 },
-  { id: 'join', title: 'Join', start: 50, end: 60 },
-]
+  { id: 'origin', title: 'Origin', start: 0, end: SCENES.many[0] },
+  { id: 'many', title: 'Many', start: SCENES.many[0], end: SCENES.ecosystem[0] },
+  { id: 'ecosystem', title: 'Ecosystem', start: SCENES.ecosystem[0], end: SCENES.projects[0] },
+  { id: 'projects', title: 'Projects', start: SCENES.projects[0], end: SCENES.join[0] },
+  { id: 'join', title: 'Join', start: SCENES.join[0], end: DURATION },
+].map(c => ({ ...c, start: Math.round(c.start * 10) / 10, end: Math.round(c.end * 10) / 10 }))
 
-/** Voice-over, one entry per caption cue (the full script, no other wording). */
-export const captions: { start: number; end: number; en: string; fr: string }[] = [
-  { start: 0.4, end: 3.6, en: 'It started with one person.', fr: 'Tout a commencé avec une seule personne.' },
-  { start: 3.6, end: 5.3, en: 'Zali Steeve, a young Cameroonian with one question:', fr: 'Zali Steeve, un jeune Camerounais, avec une question :' },
-  { start: 5.3, end: 7.0, en: 'what if technology could solve the problems around us?', fr: 'et si la technologie pouvait résoudre les problèmes autour de nous ?' },
-  { start: 7.2, end: 8.8, en: 'He was the first Techman.', fr: 'Il était le premier Techman.' },
-  { start: 8.8, end: 12.4, en: 'Then came a designer. An engineer. A developer. A builder.', fr: 'Puis sont venus un designer. Un ingénieur. Un développeur. Un bâtisseur.' },
-  { start: 12.4, end: 14.8, en: 'One Techman became many.', fr: 'Un Techman est devenu plusieurs.' },
-  { start: 15.2, end: 18.4, en: 'Different skills. One vision.', fr: 'Des compétences différentes. Une seule vision.' },
-  { start: 18.4, end: 23.6, en: 'Together, they became TEKMEN Revolution.', fr: 'Ensemble, ils sont devenus TEKMEN Revolution.' },
-  { start: 24.2, end: 27.8, en: 'An Agency that builds digital presence.', fr: 'Une Agency qui construit la présence digitale.' },
-  { start: 27.8, end: 33.6, en: 'Innovation Solutions that turns real problems into real technology, from AI to connected devices.', fr: "Innovation Solutions, qui transforme de vrais problèmes en vraie technologie, de l'IA aux objets connectés." },
-  { start: 33.6, end: 36.6, en: 'A Team that competes and innovates.', fr: 'Une Team qui concourt et innove.' },
-  { start: 36.6, end: 39.8, en: 'And a Community where people learn and build together.', fr: "Et une Community où l'on apprend et construit ensemble." },
-  { start: 40.2, end: 45.2, en: 'From child-safety technology to AI applications,', fr: "Des technologies pour la sécurité des enfants aux applications d'IA," },
-  { start: 45.2, end: 49.8, en: 'we build technology that matters.', fr: 'nous construisons une technologie qui compte.' },
-  { start: 50.2, end: 53.2, en: 'This is only the beginning.', fr: "Ce n'est que le début." },
-  { start: 53.2, end: 57.0, en: "The revolution is coming, and it's built by people like you.", fr: 'La révolution arrive, et elle est construite par des gens comme vous.' },
-  { start: 57.0, end: 59.8, en: 'Join TEKMEN Community.', fr: 'Rejoignez TEKMEN Community.' },
-]
+/** Captions for one language: each line split at its "|" marks, timed on that language's own recording. */
+export const captionsFor = (lang: Lang) => CUES.flatMap((c, i) => {
+  const t0 = starts[i], d = dur(i, lang), next = starts[i + 1] ?? DURATION
+  const f = partFractions(c[lang]), p = parts(c[lang])
+  return p.map((text, k) => ({ start: t0 + f[k] * d, end: k < p.length - 1 ? t0 + f[k + 1] * d : Math.min(next - 0.05, t0 + d + 0.35), text }))
+})
 
-/** Pillar scenes inside 24–40 s (aligned with the voice-over). */
-export const PILLARS = [
-  { key: 'agency', name: 'TEKMEN Agency', focus: 'Digital Presence', line: 'Builds digital presence', clip: 'agency-stylus', color: '#315FEA', start: 24, end: 27.8 },
-  { key: 'innovation', name: 'TEKMEN Innovation Solutions', focus: 'Technology Solutions', line: 'Real problems → real technology: AI, IoT, apps', clip: 'soldering', color: '#5CD6F2', start: 27.8, end: 33.6 },
-  { key: 'team', name: 'TEKMEN Team', focus: 'Competitive Innovation', line: 'Competes and innovates', clip: 'team', color: '#7654E8', start: 33.6, end: 36.6 },
-  { key: 'community', name: 'TEKMEN Community', focus: 'People & Collaboration', line: 'Learn and build together', clip: 'community', color: '#8aa4ff', start: 36.6, end: 40 },
+/** The four branches inside the Pillars scene, each on its own narration line. `short` only where space is tight. */
+const PILLAR_DEFS = [
+  { key: 'agency', name: 'TEKMEN Revolution Agency', short: 'Agency', focus: 'Digital Presence', line: 'Builds digital presence', clip: 'agency-stylus', color: '#315FEA' },
+  { key: 'innovation', name: 'TEKMEN Innovation Solutions', short: 'Innovation Solutions', focus: 'Technology Solutions', line: 'Real problems → real technology: AI, IoT, apps', clip: 'hands-code', color: '#5CD6F2' },
+  { key: 'team', name: 'TEKMEN Revolution Team', short: 'Team', focus: 'Competitive Innovation', line: 'Competes and innovates', clip: 'team-talk', color: '#7654E8' },
+  { key: 'community', name: 'TEKMEN Revolution Community', short: 'Community', focus: 'People & Collaboration', line: 'Learn and build together', still: 'stills/community.webp', color: '#8aa4ff' },
 ] as const
+export const PILLARS = PILLAR_DEFS.map((p, i) => ({
+  ...p,
+  start: i === 0 ? SCENES.pillars[0] : cue(p.key).start - 0.25,
+  end: i < PILLAR_DEFS.length - 1 ? cue(PILLAR_DEFS[i + 1].key).start - 0.25 : SCENES.pillars[1],
+}))
 
 /** Real projects, honest status (no numbers, no claims beyond the portfolio). */
 export const PROJECTS = [

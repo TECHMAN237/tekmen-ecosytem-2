@@ -7,10 +7,10 @@ La présence digitale repose sur des **sites indépendants mais interconnectés*
 | # | Site | Rôle | État |
 |---|---|---|---|
 | 1 | **TEKMEN Revolution — site principal** | Hub institutionnel de l'écosystème | Projet indépendant, en développement |
-| 2 | **TEKMEN Agency** | Services digitaux et travail créatif | Existant : https://tekmen-revolution-za59.vercel.app/ |
+| 2 | **TEKMEN Revolution Agency** | Services digitaux et travail créatif | Existant : https://tekmen-revolution-za59.vercel.app/ |
 | 3 | **TEKMEN Innovation Solutions** | Solutions tech, produits, portfolio | Prévu (dépôt existant) |
-| 4 | **TEKMEN Team** | Membres, compétitions, projets, réalisations | Section du site principal au départ |
-| 5 | **TEKMEN Community** | Activités, groupes, membres, opportunités | Section du site principal au départ |
+| 4 | **TEKMEN Revolution Team** | Membres, compétitions, projets, réalisations | Section du site principal au départ |
+| 5 | **TEKMEN Revolution Community** | Activités, groupes, membres, opportunités | Section du site principal au départ |
 
 > Team et Community peuvent d'abord être des **sections du site principal** avant de devenir des plateformes indépendantes si nécessaire.
 > Principe : **ne pas forcer toutes les activités dans un seul site surdimensionné.**
@@ -75,17 +75,17 @@ Concept d'**assistant intelligent** qui rend l'écosystème plus facile à compr
 - What services do you provide?
 - What is TEKMEN Innovation Solutions?
 - I need a mobile application for my business. Who should I contact?
-- How can I join TEKMEN Community?
+- How can I join TEKMEN Revolution Community?
 - Does TEKMEN participate in hackathons?
 
 ### Logique de routage
 
 | Demande du visiteur | Orientation |
 |---|---|
-| Marketing digital, visuels, vidéo, site vitrine, publicité | **TEKMEN Agency** |
+| Marketing digital, visuels, vidéo, site vitrine, publicité | **TEKMEN Revolution Agency** |
 | Application mobile/web, logiciel, IA, IoT, plateforme | **TEKMEN Innovation Solutions** |
-| Hackathons, compétitions | **TEKMEN Team** |
-| Apprentissage tech, collaboration, rejoindre des groupes | **TEKMEN Community** |
+| Hackathons, compétitions | **TEKMEN Revolution Team** |
+| Apprentissage tech, collaboration, rejoindre des groupes | **TEKMEN Revolution Community** |
 
 > Statut (décembre 2026) : **implémenté sur le site principal**, propulsé par Google Gemini via la route serveur `/api/chat` (clé `GEMINI_API_KEY` côté serveur uniquement). Base de connaissances générée à chaque build depuis les données du site et cette documentation (`src/ai/knowledge.md`). Sans clé configurée, le widget passe en mode guidé (réponses pré-écrites). Ne pas le présenter comme opérationnel en production tant que la clé n'est pas ajoutée sur Vercel.
 

@@ -33,10 +33,10 @@ Le nom doit être cohérent sur :
 | Correct | Rôle |
 |---|---|
 | TEKMEN Revolution | Organisation |
-| TEKMEN Agency | Pilier |
+| TEKMEN Revolution Agency | Pilier |
 | TEKMEN Innovation Solutions | Pilier |
-| TEKMEN Team | Pilier |
-| TEKMEN Community | Pilier |
+| TEKMEN Revolution Team | Pilier |
+| TEKMEN Revolution Community | Pilier |
 | TEKMEN AI | Concept d'assistant |
 | RAYDAR | Projet |
 
@@ -132,7 +132,7 @@ Préserver les designs de référence approuvés et les coordonnées officielles
 | It started with one. Then came the connections. | Ouverture storytelling (concept connexion / réseau) |
 | One Techman became many. And together, we came to create a revolution through technology. | Conclusion du récit fondateur |
 | Build technologies that matter. Solve problems that matter. Empower people. Create impact. | Philosophie |
-| Helping businesses build a stronger digital presence. | TEKMEN Agency |
-| Learn → Collaborate → Build → Grow Together | TEKMEN Community |
+| Helping businesses build a stronger digital presence. | TEKMEN Revolution Agency |
+| Learn → Collaborate → Build → Grow Together | TEKMEN Revolution Community |
 | Every child deserves to come home safe. / Chaque enfant mérite de rentrer chez lui en toute sécurité. | RAYDAR |
 | TEKMEN Revolution is not simply about what technology can do. It is about what people can build together through technology. | Conclusion institutionnelle |

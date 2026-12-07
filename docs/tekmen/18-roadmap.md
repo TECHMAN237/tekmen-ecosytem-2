@@ -10,7 +10,7 @@
 - Construire un site principal professionnel
 
 ## Phase 2 — Développer les branches indépendantes
-- Améliorer et maintenir TEKMEN Agency
+- Améliorer et maintenir TEKMEN Revolution Agency
 - Construire le site Innovation Solutions
 - Développer la présentation de Team
 - Renforcer l'organisation de Community

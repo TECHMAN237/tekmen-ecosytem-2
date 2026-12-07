@@ -1,6 +1,6 @@
 # Modèle — Proposition commerciale TEKMEN
 
-> Pilier émetteur : **[TEKMEN Agency / TEKMEN Innovation Solutions]**
+> Pilier émetteur : **[TEKMEN Revolution Agency / TEKMEN Innovation Solutions]**
 > Ne jamais inventer nom de client, budget ou accord. Faire valider les prix (les tarifs historiques ne sont pas la grille officielle).
 
 ---

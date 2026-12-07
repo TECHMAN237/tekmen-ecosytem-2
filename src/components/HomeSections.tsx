@@ -25,14 +25,11 @@ export function AboutIntro() {
       <Container className="grid items-center gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
         <Depth className="relative">
           <div className="relative overflow-hidden rounded-[2rem] bg-night shadow-2xl shadow-navy/30">
-            {/* the founder, the first Techman: the story starts with one real person */}
-            <img src="/img/site/founder-story.webp" srcSet="/img/site/founder-story-640.webp 640w, /img/site/founder-story.webp 1086w" sizes="(min-width: 1024px) 36rem, 92vw" width={1086} height={1448}
-              alt="Zali Steeve, founder and CEO of TEKMEN Revolution, the first Techman" loading="lazy" decoding="async" className="aspect-[4/4.5] w-full object-cover object-[50%_18%]" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night/95 via-night/40 via-30% to-transparent to-60%" />
-            <div className="absolute inset-x-7 bottom-7">
-              <p className="text-2xl font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-3xl">“One Techman<br />became many.”</p>
-              <p className="mt-2 text-sm font-semibold text-white/75">Zali Steeve · Founder &amp; CEO</p>
-            </div>
+            {/* "One Techman became many": young people building one plan together (natural photo, Pexels 9429550, Pexels License) */}
+            <img src="/img/site/one-became-many.webp" srcSet="/img/site/one-became-many-800.webp 800w, /img/site/one-became-many.webp 1600w" sizes="(min-width: 1024px) 36rem, 92vw" width={1600} height={1361}
+              alt="Four young people smiling as they work together on one large plan" loading="lazy" decoding="async" className="aspect-[4/3.4] w-full object-cover object-center" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night/90 via-night/25 via-30% to-transparent to-55%" />
+            <p className="absolute inset-x-7 bottom-7 text-2xl font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-3xl">“One Techman<br />became many.”</p>
           </div>
           <div className="bob absolute -right-4 -top-5 hidden rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl sm:block">
             <p className="text-[11px] font-semibold text-slate-500">Started in</p><p className="text-xl font-extrabold leading-none text-navy">2023 · Cameroon</p>

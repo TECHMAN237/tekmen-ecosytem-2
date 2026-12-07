@@ -13,7 +13,7 @@
 - Distinction TEKMEN (organisation) / RAYDAR (projet)
 
 ## 2. Actifs existants
-- Site TEKMEN Agency (déployé sur Vercel)
+- Site TEKMEN Revolution Agency (déployé sur Vercel)
 - Dépôt GitHub Agency
 - Dépôt GitHub Innovation Solutions
 - Landing page liste d'attente RAYDAR
@@ -37,7 +37,7 @@
 | Actif | Référence |
 |---|---|
 | Email officiel | techmenrevolution@gmail.com |
-| Site TEKMEN Agency | https://tekmen-revolution-za59.vercel.app/ |
+| Site TEKMEN Revolution Agency | https://tekmen-revolution-za59.vercel.app/ |
 | Repo Agency | https://github.com/TECHMAN237/Tekmen-Revolution.git |
 | Repo Innovation Solutions | https://github.com/TECHMAN237/innovation-solution.git |
 | RAYDAR (liste d'attente) | https://raydar-orpin.vercel.app/ |

@@ -64,7 +64,7 @@ Procédure lors de la modification d'un projet connecté à un Supabase existant
 
 | Projet | Dépôt |
 |---|---|
-| TEKMEN Agency | https://github.com/TECHMAN237/Tekmen-Revolution.git |
+| TEKMEN Revolution Agency | https://github.com/TECHMAN237/Tekmen-Revolution.git |
 | TEKMEN Innovation Solutions | https://github.com/TECHMAN237/innovation-solution.git |
 | Site principal TEKMEN Revolution | Projet indépendant — dépôt non communiqué dans les sources |
 

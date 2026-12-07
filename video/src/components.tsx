@@ -2,24 +2,45 @@
 // kinetic typography, light sweep and the node network. Deterministic (no Math.random) so
 // every render is identical.
 import React from 'react'
-import { AbsoluteFill, Easing, Img, OffthreadVideo, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
-import { loadFont } from '@remotion/google-fonts/Manrope'
+import { AbsoluteFill, Easing, Img, OffthreadVideo, continueRender, delayRender, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { FOOTAGE_LENGTHS } from './footage-lengths.generated'
 
-export const { fontFamily } = loadFont('normal', { weights: ['400', '500', '600', '700', '800'], subsets: ['latin'] })
+// Manrope (variable font, SIL Open Font License) served from public/fonts: rendering needs no network
+// (fetching it from Google Fonts made long renders fail on a flaky connection).
+export const fontFamily = 'Manrope'
+if (typeof document !== 'undefined' && !document.getElementById('manrope-face')) {
+  const style = document.createElement('style')
+  style.id = 'manrope-face'
+  style.textContent = `@font-face { font-family: 'Manrope'; src: url('${staticFile('fonts/manrope-latin.woff2')}') format('woff2'); font-weight: 200 800; font-style: normal; font-display: block; }`
+  document.head.appendChild(style)
+  const handle = delayRender('Loading the Manrope font (local file)')
+  Promise.all(['400', '500', '600', '700', '800'].map(w => document.fonts.load(`${w} 40px Manrope`))).finally(() => continueRender(handle))
+}
 export const C = { night: '#0c1124', navy: '#101A39', ink: '#070a18', royal: '#315FEA', violet: '#7654E8', cyan: '#5CD6F2', soft: '#8aa4ff', white: '#ffffff' }
 export const GRAD = `linear-gradient(110deg, ${C.soft} 0%, ${C.royal} 45%, ${C.violet} 100%)`
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const
 export const fade = (f: number, a: number, b: number, from = 0, to = 1, ease = Easing.out(Easing.cubic)) => interpolate(f, [a, b], [from, to], { ...clamp, easing: ease })
 
-/** Deep navy space, a faint perspective grid and drifting particles. */
-export const Backdrop: React.FC<{ glow?: string }> = ({ glow = C.violet }) => {
+/**
+ * Background. Without `plate`: deep navy space, a faint grid and drifting particles.
+ * With `plate` (a real landscape or scene, e.g. 'footage/sunrise.jpg'): the picture stays visible under a
+ * see-through navy veil with a little warm daylight, so the film does not feel only blue (docs/tekmen/09).
+ */
+export const Backdrop: React.FC<{ glow?: string; plate?: string; plateOpacity?: number; blur?: number }> = ({ glow = C.violet, plate, plateOpacity = 0.6, blur = 0 }) => {
   const f = useCurrentFrame()
+  const k = 1.08 + f * 0.0003 // slow camera push on the plate
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(120% 90% at 50% 40%, #16205a 0%, ${C.night} 55%, ${C.ink} 100%)`, overflow: 'hidden' }}>
-      <AbsoluteFill style={{ backgroundImage: 'linear-gradient(rgba(130,160,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(130,160,255,.07) 1px, transparent 1px)', backgroundSize: '80px 80px', backgroundPosition: `0 ${(f * 0.4) % 80}px`, maskImage: 'radial-gradient(60% 60% at 50% 55%, #000, transparent 80%)', WebkitMaskImage: 'radial-gradient(60% 60% at 50% 55%, #000, transparent 80%)' }} />
-      <div style={{ position: 'absolute', width: 900, height: 900, borderRadius: '50%', left: -200 + Math.sin(f / 90) * 60, top: -300, background: glow, opacity: 0.18, filter: 'blur(140px)' }} />
-      <div style={{ position: 'absolute', width: 800, height: 800, borderRadius: '50%', right: -260, bottom: -340 + Math.cos(f / 110) * 50, background: C.royal, opacity: 0.2, filter: 'blur(140px)' }} />
-      {Array.from({ length: 46 }, (_, i) => {
+    <AbsoluteFill style={{ background: plate ? C.ink : `radial-gradient(120% 90% at 50% 40%, #16205a 0%, ${C.night} 55%, ${C.ink} 100%)`, overflow: 'hidden' }}>
+      {plate && <>
+        <Img src={staticFile(plate)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: plateOpacity, transform: `scale(${k}) translateX(${Math.sin(f / 160) * 14}px)`, filter: `blur(${blur}px) saturate(1.05) brightness(.92)` }} />
+        <AbsoluteFill style={{ background: 'radial-gradient(120% 95% at 50% 42%, rgba(22,32,90,.18) 0%, rgba(12,17,36,.5) 60%, rgba(7,10,24,.86) 100%)' }} />
+        {/* soft warm daylight, the natural counterpoint to the brand blue */}
+        <div style={{ position: 'absolute', width: 1100, height: 700, borderRadius: '50%', right: -260 + Math.cos(f / 140) * 40, top: -320, background: '#ffb978', opacity: 0.1, filter: 'blur(160px)' }} />
+      </>}
+      <AbsoluteFill style={{ backgroundImage: 'linear-gradient(rgba(130,160,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(130,160,255,.07) 1px, transparent 1px)', backgroundSize: '80px 80px', backgroundPosition: `0 ${(f * 0.4) % 80}px`, opacity: plate ? 0.45 : 1, maskImage: 'radial-gradient(60% 60% at 50% 55%, #000, transparent 80%)', WebkitMaskImage: 'radial-gradient(60% 60% at 50% 55%, #000, transparent 80%)' }} />
+      <div style={{ position: 'absolute', width: 900, height: 900, borderRadius: '50%', left: -200 + Math.sin(f / 90) * 60, top: -300, background: glow, opacity: plate ? 0.12 : 0.18, filter: 'blur(140px)' }} />
+      <div style={{ position: 'absolute', width: 800, height: 800, borderRadius: '50%', right: -260, bottom: -340 + Math.cos(f / 110) * 50, background: C.royal, opacity: plate ? 0.12 : 0.2, filter: 'blur(140px)' }} />
+      {Array.from({ length: plate ? 22 : 46 }, (_, i) => {
         const x = random(`px${i}`) * 1920, y = (random(`py${i}`) * 1080 - f * (0.2 + random(`ps${i}`) * 0.5) + 1080 * 4) % 1080
         const r = 1 + random(`pr${i}`) * 2.2
         return <div key={i} style={{ position: 'absolute', left: x, top: y, width: r, height: r, borderRadius: '50%', background: i % 3 ? C.soft : C.cyan, opacity: 0.25 + random(`po${i}`) * 0.45, boxShadow: `0 0 ${r * 4}px ${C.cyan}` }} />
@@ -29,19 +50,27 @@ export const Backdrop: React.FC<{ glow?: string }> = ({ glow = C.violet }) => {
   )
 }
 
-/** Stock footage graded to the brand: deep navy overlay + blue → violet tint, slow camera push. */
-export const Graded: React.FC<{ clip: string; style?: React.CSSProperties; zoom?: [number, number]; dur?: number; opacity?: number; x?: number; still?: boolean }> = ({ clip, style, zoom = [1.04, 1.14], dur = 150, opacity = 1, x = 0, still = false }) => {
-  const f = useCurrentFrame()
+/**
+ * Footage with a light brand grade: natural colours and skin tones kept, a thin navy / blue → violet veil,
+ * slow camera push. `src` shows an image instead (a still from the website), animated the same way.
+ * A clip shorter than its slot is slowed down to fill it (FOOTAGE_LENGTHS, written by scripts/fetch-media.mjs).
+ */
+const NATURAL = 'contrast(1.04) brightness(.97) saturate(1.04)'
+export const Graded: React.FC<{ clip?: string; src?: string; style?: React.CSSProperties; zoom?: [number, number]; dur?: number; opacity?: number; x?: number; still?: boolean }> = ({ clip, src, style, zoom = [1.04, 1.14], dur = 150, opacity = 1, x = 0, still = false }) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig()
   const k = interpolate(f, [0, dur], zoom, clamp)
+  const len = clip ? FOOTAGE_LENGTHS[clip] : undefined
+  const rate = len ? Math.min(1, Math.max(0.5, (len * fps - 3) / dur)) : 1
+  const img = src ?? (still && clip ? `footage/${clip}.jpg` : undefined)
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', opacity, ...style }}>
       {/* still = the clip's poster frame (used once a clip is in the background: far less memory than decoding it) */}
-      {still
-        ? <Img src={staticFile(`footage/${clip}.jpg`)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${zoom[1]})`, filter: 'grayscale(.3) contrast(1.06) brightness(.86) saturate(.9)' }} />
-        : <OffthreadVideo src={staticFile(`footage/${clip}.mp4`)} muted style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${k}) translateX(${x * (k - 1) * 100}px)`, filter: 'grayscale(.3) contrast(1.06) brightness(.86) saturate(.9)' }} />}
-      <div style={{ position: 'absolute', inset: 0, background: C.night, opacity: 0.28, mixBlendMode: 'multiply' }} />
-      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(120deg, ${C.royal}, ${C.violet})`, opacity: 0.5, mixBlendMode: 'color' }} />
-      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(90% 90% at 50% 45%, transparent 40%, rgba(5,8,22,.7) 100%)' }} />
+      {img
+        ? <Img src={staticFile(img)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${still && !src ? zoom[1] : k}) translateX(${x * (k - 1) * 100}px)`, filter: NATURAL }} />
+        : <OffthreadVideo src={staticFile(`footage/${clip}.mp4`)} muted playbackRate={rate} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${k}) translateX(${x * (k - 1) * 100}px)`, filter: NATURAL }} />}
+      <div style={{ position: 'absolute', inset: 0, background: C.night, opacity: 0.12, mixBlendMode: 'multiply' }} />
+      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(120deg, ${C.royal}, ${C.violet})`, opacity: 0.16, mixBlendMode: 'soft-light' }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(95% 95% at 50% 45%, transparent 50%, rgba(5,8,22,.5) 100%)' }} />
     </div>
   )
 }
