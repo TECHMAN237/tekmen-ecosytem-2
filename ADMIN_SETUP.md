@@ -17,19 +17,28 @@ Agency (`/sites/agency/portfolio`) and Innovation (`/sites/innovation/work`) sit
    *(Do **not** copy the `service_role` key anywhere. The app does not need it.)*
 
 ### 1.2 Create the database
-In Supabase, open **SQL Editor → New query** and run these two files in order (paste the whole content, press **Run**):
+In Supabase, open **SQL Editor → New query** and run these files in order (paste the whole content, press **Run**):
 1. `supabase/migrations/20261116000000_portfolio_cms.sql`: tables, security policies, storage bucket, triggers.
-2. `supabase/migrations/20261116000100_seed_existing_projects.sql`: imports the 5 existing Innovation projects so you can edit them from the dashboard.
+2. `supabase/migrations/20261116000100_seed_existing_projects.sql`: imports the 5 original Innovation projects.
+3. `supabase/migrations/20261130000000_portfolio_raydar_xena.sql`: RAYDAR + XENA AI update.
+4. `supabase/migrations/20261210000000_content_types_and_requests.sql`: official branch names, **content types** (visual, video,
+   website, project, competition, activity), the **requests** inbox (Team / Community / consultation forms) and administrator invites.
+5. `supabase/migrations/20261210000100_seed_current_portfolio.sql`: imports the portfolio that is public today (104 Agency visuals,
+   16 Agency videos, Agency websites, Innovation projects, verified Team entries). It runs only once, so it never overwrites your edits.
 
-Both scripts are safe to run again. (With the Supabase CLI: `supabase link` then `supabase db push`.)
+All scripts are safe to run again. (With the Supabase CLI: `supabase link` then `supabase db push`.)
+`npm run test:db` runs all of them in an embedded Postgres and checks every security rule.
 
 ### 1.3 Create the first administrator (no default password exists)
-1. **Authentication → Users → Add user → Create new user.** Enter your email and a strong password; tick **Auto Confirm User**.
-2. In **SQL Editor**, grant admin rights (replace the email):
+1. **Authentication → Users → Add user → Create new user.** Enter the email and a strong password; tick **Auto Confirm User**.
+2. If the email is in `public.admin_invites` (migration 4 invites `techmenrevolution@gmail.com`), the account becomes administrator
+   **automatically** as soon as it exists with a confirmed email. Otherwise grant it in **SQL Editor** (replace the email):
    ```sql
    insert into public.admin_users (user_id, email)
    select id, email from auth.users where email = 'you@example.com';
    ```
+   To invite another email instead: `insert into public.admin_invites (email) values ('name@example.com');`
+   Keep **Confirm email** turned on (Authentication → Sign In / Providers → Email): an invite only works for a confirmed address.
 3. **Authentication → Sign In / Providers → Email:** turn **off** "Allow new users to sign up". (Even if someone signs up, they can't
    do anything without an `admin_users` row, but there's no reason to allow it.)
 4. **Authentication → URL Configuration:** set **Site URL** to your domain and add these **Redirect URLs** so "Forgot password" links work:
@@ -43,8 +52,8 @@ Copy `.env.example` to `.env.local` for local work. On Vercel, add the same name
 
 | Variable | Required | Where it's used | Notes |
 |---|---|---|---|
-| `VITE_SUPABASE_URL` | **Yes** | browser + server | Public value. |
-| `VITE_SUPABASE_ANON_KEY` | **Yes** | browser + server | Public value; Row Level Security protects the data. |
+| `VITE_SUPABASE_URL` | No* | browser + server | Public value. *The production project's URL is built in (`src/lib/portfolio.ts`, `api/_lib/auth.ts`); set it only to use another project. |
+| `VITE_SUPABASE_ANON_KEY` | No* | browser + server | Public value; Row Level Security protects the data. *Built in like the URL. |
 | `ANTHROPIC_API_KEY` | For AI writing | server only | Get one at <https://console.anthropic.com>. Never exposed to the browser. |
 | `AI_MODEL` | No | server | Default `claude-opus-5-5`. |
 | `AI_EFFORT` | No | server | `low` / `medium` / `high`. Default: per action (`low` for small edits, `medium` for full drafts). |
@@ -80,6 +89,27 @@ serverless functions; `vercel.json` sets their timeouts and keeps `/api` out of 
 ---
 
 ## 3. Everyday use
+
+### What each branch publishes (the dashboard only asks for what each kind needs)
+| Branch | Kind | What you give |
+|---|---|---|
+| TEKMEN Revolution Agency | **Visual** (Graphic Design tab) | Just the image(s). Drop many at once on *Agency → Graphic design*: each file becomes its own entry. Format and client are optional. |
+| | **Video** (Video Editing tab) | A YouTube / Vimeo link (format and thumbnail are detected) or an MP4/WEBM file, and a title. |
+| | **Website** (Tech & Web tab) | The address (*Fill in from the site* reads name, description, icon), a screenshot, two lines, the status. |
+| TEKMEN Innovation Solutions | **Project** | The full case study (multi-step editor below, with AI help). |
+| TEKMEN Revolution Team | **Competition** | Name, type, the **exact result** (submitted / participated / selected / finalist / prize / winner), date, place, what was presented, photos. |
+| TEKMEN Revolution Community | **Activity** | Title, type, date, place, description, photos. |
+
+Use **+ Add** (top bar) or the buttons on each branch page. Visuals, videos, websites, competitions and activities open in a side panel,
+so you never leave the list. On the public site, `/portfolio/agency` shows the same three tabs as the Agency site.
+
+### Requests inbox (Team, Community, consultations)
+The *Join the Team*, *Join the Community* and *Book a free consultation* forms now offer two buttons: **send directly to TEKMEN**
+(stored in the database) or **send via WhatsApp** (as before). Direct requests arrive in **Requests**, with a badge in the sidebar:
+- reply in one click on WhatsApp (message pre-written with the reference) or by email;
+- move each request through its steps (new → contacted → scheduled/accepted → done, or declined/archived);
+- for consultations, record the confirmed appointment; keep internal notes; export to CSV.
+Visitors can only *send* requests: the database validates them, ignores bots and limits floods; only administrators can read them.
 
 ### Add a new project
 1. Click **+ Add New Project** (top bar or any portfolio page). From a division page the division is preselected.

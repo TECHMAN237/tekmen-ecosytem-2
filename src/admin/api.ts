@@ -1,6 +1,7 @@
 // Admin data layer: Supabase queries, uploads with progress, and calls to the /api functions.
 import { sb, SB_URL, SB_KEY } from './supabase'
-import type { DivisionSlug, WebsitePreview } from '../lib/portfolio'
+import type { CompetitionResult, DivisionSlug, EntryType, WebsitePreview } from '../lib/portfolio'
+export type { CompetitionResult, EntryType }
 
 export const BUCKET = 'portfolio-media'
 export const LIMITS = {
@@ -20,26 +21,32 @@ export type Media = {
 }
 export type Status = 'draft' | 'published' | 'archived'
 export type ProjectDraft = {
-  id?: string; title: string; slug: string; slugTouched?: boolean; division_id: string; category_id: string | null
+  id?: string; title: string; slug: string; slugTouched?: boolean; division_id: string; category_id: string | null; entry_type: EntryType
   short_description: string; full_description: string; problem_statement: string; solution_overview: string
   key_features: string[]; technologies: string[]; project_type: string; client_name: string; project_date: string
   cover_media_id: string | null; cover_image_url: string | null; gallery: Media[]
-  website_url: string; demo_url: string; github_url: string; website_preview: (WebsitePreview & { fetchedAt?: string }) | null
+  website_url: string; demo_url: string; github_url: string; video_url: string; website_preview: (WebsitePreview & { fetchedAt?: string }) | null
+  result: CompetitionResult | null; location: string
   status: Status; is_featured: boolean; display_order: number; seo_title: string; seo_description: string
   is_legacy_static?: boolean; updated_at?: string; published_at?: string | null
 }
 export type ProjectListItem = {
-  id: string; title: string; slug: string; status: Status; is_featured: boolean; display_order: number
+  id: string; title: string; slug: string; status: Status; is_featured: boolean; display_order: number; entry_type: EntryType
   updated_at: string; published_at: string | null; cover_image_url: string | null; website_preview: WebsitePreview | null
+  project_type: string | null; client_name: string | null; video_url: string | null; result: CompetitionResult | null; project_date: string | null; short_description: string | null
   division: { slug: DivisionSlug; name: string }; category: { name: string } | null; cover: { url: string; kind: string } | null
 }
-export type Activity = { id: number; action: string; entity_type: string; entity_id: string | null; summary: string | null; created_at: string }
+export type Activity = { id: number; action: string; entity_type: string; entity_id: string | null; summary: string | null; details?: Record<string, unknown> | null; created_at: string }
 
-export const emptyDraft = (division_id = ''): ProjectDraft => ({
-  title: '', slug: '', division_id, category_id: null, short_description: '', full_description: '', problem_statement: '',
+/** The content type each branch publishes (the database enforces the same mapping). */
+export const DEFAULT_TYPE: Record<DivisionSlug, EntryType> = { agency: 'website', innovation: 'product', team: 'competition', community: 'activity' }
+export const TYPE_DIVISION: Record<EntryType, DivisionSlug> = { visual: 'agency', video: 'agency', website: 'agency', product: 'innovation', competition: 'team', activity: 'community' }
+
+export const emptyDraft = (division_id = '', entry_type: EntryType = 'product'): ProjectDraft => ({
+  title: '', slug: '', division_id, category_id: null, entry_type, short_description: '', full_description: '', problem_statement: '',
   solution_overview: '', key_features: [], technologies: [], project_type: '', client_name: '', project_date: '',
-  cover_media_id: null, cover_image_url: null, gallery: [], website_url: '', demo_url: '', github_url: '', website_preview: null,
-  status: 'draft', is_featured: false, display_order: 0, seo_title: '', seo_description: '',
+  cover_media_id: null, cover_image_url: null, gallery: [], website_url: '', demo_url: '', github_url: '', video_url: '', website_preview: null,
+  result: null, location: '', status: 'draft', is_featured: false, display_order: 0, seo_title: '', seo_description: '',
 })
 
 // ----------------------------------------------------------------------- helpers ----
@@ -89,12 +96,13 @@ export async function deleteCategory(id: string) {
 }
 
 // ---------------------------------------------------------------------- projects ----
-const LIST_SELECT = 'id,title,slug,status,is_featured,display_order,updated_at,published_at,cover_image_url,website_preview,division:ecosystem_divisions!inner(slug,name),category:portfolio_categories(name),cover:portfolio_media!portfolio_projects_cover_media_fk(url,kind)'
+const LIST_SELECT = 'id,title,slug,status,is_featured,display_order,entry_type,updated_at,published_at,cover_image_url,website_preview,project_type,client_name,video_url,result,project_date,short_description,division:ecosystem_divisions!inner(slug,name),category:portfolio_categories(name),cover:portfolio_media!portfolio_projects_cover_media_fk(url,kind)'
 
-export async function listProjects(o: { division?: DivisionSlug; status?: Status | ''; q?: string; page?: number; pageSize?: number; sort?: 'updated' | 'order' }) {
+export async function listProjects(o: { division?: DivisionSlug; type?: EntryType; status?: Status | ''; q?: string; page?: number; pageSize?: number; sort?: 'updated' | 'order' }) {
   const size = o.pageSize ?? 20, page = o.page ?? 0
   let q = sb().from('portfolio_projects').select(LIST_SELECT, { count: 'exact' })
   if (o.division) q = q.eq('division.slug', o.division)
+  if (o.type) q = q.eq('entry_type', o.type)
   if (o.status) q = q.eq('status', o.status)
   if (o.q?.trim()) q = q.or(`title.ilike.${like(o.q)},short_description.ilike.${like(o.q)},client_name.ilike.${like(o.q)}`)
   q = o.sort === 'order' ? q.order('display_order').order('updated_at', { ascending: false }) : q.order('updated_at', { ascending: false })
@@ -110,41 +118,60 @@ export async function getProject(id: string): Promise<ProjectDraft> {
   if (error) throw error
   const r = data as Record<string, any>
   return {
-    id: r.id, title: r.title, slug: r.slug, slugTouched: true, division_id: r.division_id, category_id: r.category_id,
+    id: r.id, title: r.title, slug: r.slug, slugTouched: true, division_id: r.division_id, category_id: r.category_id, entry_type: r.entry_type ?? 'product',
     short_description: r.short_description ?? '', full_description: r.full_description ?? '', problem_statement: r.problem_statement ?? '',
     solution_overview: r.solution_overview ?? '', key_features: r.key_features ?? [],
     technologies: [...(r.technologies ?? [])].sort((a: any, b: any) => a.position - b.position).map((t: any) => t.name),
     project_type: r.project_type ?? '', client_name: r.client_name ?? '', project_date: r.project_date ?? '',
     cover_media_id: r.cover_media_id, cover_image_url: r.cover_image_url,
     gallery: [...(r.gallery ?? [])].sort((a: any, b: any) => a.position - b.position).map((g: any) => g.media).filter(Boolean),
-    website_url: r.website_url ?? '', demo_url: r.demo_url ?? '', github_url: r.github_url ?? '', website_preview: r.website_preview,
+    website_url: r.website_url ?? '', demo_url: r.demo_url ?? '', github_url: r.github_url ?? '', video_url: r.video_url ?? '', website_preview: r.website_preview,
+    result: r.result ?? null, location: r.location ?? '',
     status: r.status, is_featured: r.is_featured, display_order: r.display_order, seo_title: r.seo_title ?? '', seo_description: r.seo_description ?? '',
     is_legacy_static: r.is_legacy_static, updated_at: r.updated_at, published_at: r.published_at,
   }
 }
+export async function getEntryType(id: string): Promise<EntryType> {
+  const { data, error } = await sb().from('portfolio_projects').select('entry_type').eq('id', id).single()
+  if (error) throw error
+  return (data as { entry_type: EntryType }).entry_type
+}
 
-/** Client-side validation mirrors the database constraints (the database is the final authority). */
+/** Client-side validation mirrors the database constraints (the database is the final authority).
+ *  Each content type only requires what it really needs. */
 export function validateDraft(d: ProjectDraft, forPublish: boolean): string[] {
   const e: string[] = []
-  if (!d.title.trim()) e.push('Add a project title.')
+  const t = d.entry_type
+  if (!d.title.trim()) e.push(t === 'visual' ? 'Add a name for this visual.' : 'Add a title.')
   if (d.title.length > 200) e.push('The title is too long (max 200 characters).')
-  if (!d.division_id) e.push('Choose a business division.')
+  if (!d.division_id) e.push('Choose a branch.')
   if (d.short_description.length > 600) e.push('The short description is too long (max 600 characters).')
   if (d.seo_title.length > 120) e.push('The SEO title is too long (max 120 characters).')
   if (d.seo_description.length > 320) e.push('The SEO description is too long (max 320 characters).')
-  for (const [k, label] of [['website_url', 'Website URL'], ['demo_url', 'Demo URL'], ['github_url', 'GitHub URL']] as const)
-    if (d[k] && !isValidHttpUrl(d[k])) e.push(`${label} must be a valid http(s) address.`)
-  if (forPublish && !d.short_description.trim()) e.push('Add a short description before publishing (it appears on the portfolio card).')
+  if (d.location.length > 120) e.push('The place is too long (max 120 characters).')
+  for (const [k, label] of [['website_url', 'Website URL'], ['demo_url', 'Demo URL'], ['github_url', 'GitHub URL'], ['video_url', 'Video link']] as const)
+    if (d[k] && !isValidHttpUrl(normalizeUrlInput(d[k]))) e.push(`${label} must be a valid http(s) address.`)
+  const hasImage = !!(d.cover_media_id || d.cover_image_url || d.gallery.some(m => m.kind === 'image'))
+  if (forPublish) {
+    if (t === 'visual' && !hasImage) e.push('Add the image of this visual before publishing.')
+    if (t === 'video' && !d.video_url.trim() && !d.gallery.some(m => m.kind === 'video')) e.push('Add the video link (or upload the video file) before publishing.')
+    if (t === 'website' && !d.website_url.trim()) e.push('Add the website address before publishing.')
+    if (t === 'competition' && !d.result) e.push('Choose the exact result before publishing (participation, selection, finalist…).')
+    if ((t === 'product' || t === 'website' || t === 'competition' || t === 'activity') && !d.short_description.trim()) e.push('Add a short description before publishing (it appears on the portfolio card).')
+  }
   return e
 }
 
 export async function saveProject(d: ProjectDraft): Promise<string> {
+  // Videos: the uploaded file (if any) is the cover; a link goes to video_url.
+  const videoFile = d.entry_type === 'video' ? d.gallery.find(m => m.kind === 'video') : undefined
   const payload = {
-    id: d.id ?? null, title: d.title.trim(), slug: slugify(d.slug || d.title), division_id: d.division_id, category_id: d.category_id,
+    id: d.id ?? null, title: d.title.trim(), slug: slugify(d.slug || d.title), division_id: d.division_id, category_id: d.category_id, entry_type: d.entry_type,
     short_description: d.short_description, full_description: d.full_description, problem_statement: d.problem_statement,
     solution_overview: d.solution_overview, key_features: d.key_features, technologies: d.technologies, project_type: d.project_type,
-    client_name: d.client_name, project_date: d.project_date || null, cover_media_id: d.cover_media_id, cover_image_url: d.cover_image_url,
+    client_name: d.client_name, project_date: d.project_date || null, cover_media_id: d.cover_media_id ?? videoFile?.id ?? null, cover_image_url: d.cover_image_url,
     website_url: normalizeUrlInput(d.website_url), demo_url: normalizeUrlInput(d.demo_url), github_url: normalizeUrlInput(d.github_url),
+    video_url: normalizeUrlInput(d.video_url), result: d.entry_type === 'competition' ? d.result : null, location: d.location,
     website_preview: d.website_preview, status: d.status, is_featured: d.is_featured, display_order: d.display_order,
     seo_title: d.seo_title, seo_description: d.seo_description, gallery: d.gallery.map(m => m.id),
   }
@@ -156,6 +183,22 @@ export async function saveProject(d: ProjectDraft): Promise<string> {
 export async function setProjectStatus(id: string, status: Status) {
   const { error } = await sb().from('portfolio_projects').update({ status }).eq('id', id)
   if (error) throw error
+}
+export async function setManyStatus(ids: string[], status: Status) {
+  if (!ids.length) return
+  const { error } = await sb().from('portfolio_projects').update({ status }).in('id', ids)
+  if (error) throw error
+}
+export async function deleteMany(ids: string[]) {
+  if (!ids.length) return
+  const { error } = await sb().from('portfolio_projects').delete().in('id', ids)
+  if (error) throw error
+}
+/** Turns a file name into a readable title: "1_flyer service-final.jpg" → "Flyer service final". */
+export function titleFromFile(name: string): string {
+  const t = name.replace(/\.[^.]+$/, '').replace(/^\d+_/, '').replace(/[_-]+/g, ' ').replace(/\s*(copie|copy)$/i, '').replace(/\s+/g, ' ').trim()
+  if (!t || /^\d+$/.test(t) || /^img|^whatsapp image|^screenshot/i.test(t)) return 'Visual'
+  return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 120)
 }
 export async function setProjectFlags(id: string, patch: { is_featured?: boolean; display_order?: number }) {
   const { error } = await sb().from('portfolio_projects').update(patch).eq('id', id)
@@ -179,17 +222,74 @@ export async function loadStats(divisions: Division[]) {
     return count ?? 0
   }
   const id = (slug: string) => divisions.find(d => d.slug === slug)?.id ?? '00000000-0000-0000-0000-000000000000'
-  const [total, agency, innovation, team, community, published, drafts, images, videos] = await Promise.all([
+  const byType = (t: EntryType) => count(q => q.eq('entry_type', t).neq('status', 'archived'))
+  const [total, agency, innovation, team, community, published, drafts, images, videos, visual, video, website, product, competition, activity] = await Promise.all([
     count(q => q), count(q => q.eq('division_id', id('agency'))), count(q => q.eq('division_id', id('innovation'))),
     count(q => q.eq('division_id', id('team'))), count(q => q.eq('division_id', id('community'))),
     count(q => q.eq('status', 'published')), count(q => q.eq('status', 'draft')), media('image'), media('video'),
+    byType('visual'), byType('video'), byType('website'), byType('product'), byType('competition'), byType('activity'),
   ])
-  return { total, agency, innovation, team, community, published, drafts, images, videos }
+  return { total, agency, innovation, team, community, published, drafts, images, videos, types: { visual, video, website, product, competition, activity } as Record<EntryType, number> }
+}
+/** Entries per content type (archived ones excluded), for tab counters. */
+export async function countTypes(types: EntryType[]): Promise<Partial<Record<EntryType, number>>> {
+  const res = await Promise.all(types.map(async t => {
+    const { count, error } = await sb().from('portfolio_projects').select('id', { count: 'exact', head: true }).eq('entry_type', t).neq('status', 'archived')
+    if (error) throw error
+    return [t, count ?? 0] as const
+  }))
+  return Object.fromEntries(res)
 }
 export async function loadActivity(limit = 12): Promise<Activity[]> {
-  const { data, error } = await sb().from('admin_activity_logs').select('id,action,entity_type,entity_id,summary,created_at').order('created_at', { ascending: false }).limit(limit)
+  const { data, error } = await sb().from('admin_activity_logs').select('id,action,entity_type,entity_id,summary,details,created_at').order('created_at', { ascending: false }).limit(limit)
   if (error) throw error
   return data as Activity[]
+}
+
+// ---------------------------------------------------------------------- requests ----
+export type RequestKind = 'consultation' | 'team' | 'community'
+export type RequestStatus = 'new' | 'reviewing' | 'contacted' | 'scheduled' | 'accepted' | 'declined' | 'done' | 'archived'
+export type InboundRequest = {
+  id: string; kind: RequestKind; reference: string; status: RequestStatus; full_name: string; email: string | null; phone: string | null
+  topic: string | null; message: string | null; details: { level?: string; interests?: string[]; language?: string; page?: string }
+  preferred_date: string | null; preferred_time: string | null; scheduled_at: string | null; admin_notes: string | null
+  created_at: string; updated_at: string
+}
+export async function listRequests(o: { kind?: RequestKind | ''; status?: RequestStatus | 'open' | ''; q?: string; page?: number; pageSize?: number }) {
+  const size = o.pageSize ?? 30, page = o.page ?? 0
+  let q = sb().from('inbound_requests').select('*', { count: 'exact' }).order('created_at', { ascending: false })
+  if (o.kind) q = q.eq('kind', o.kind)
+  if (o.status === 'open') q = q.not('status', 'in', '(declined,done,archived)')
+  else if (o.status) q = q.eq('status', o.status)
+  if (o.q?.trim()) q = q.or(`full_name.ilike.${like(o.q)},email.ilike.${like(o.q)},phone.ilike.${like(o.q)},reference.ilike.${like(o.q)},topic.ilike.${like(o.q)}`)
+  const { data, error, count } = await q.range(page * size, page * size + size - 1)
+  if (error) throw error
+  return { items: (data ?? []) as InboundRequest[], total: count ?? 0 }
+}
+export async function getRequest(id: string): Promise<InboundRequest> {
+  const { data, error } = await sb().from('inbound_requests').select('*').eq('id', id).single()
+  if (error) throw error
+  return data as InboundRequest
+}
+export async function updateRequest(id: string, patch: Partial<Pick<InboundRequest, 'status' | 'admin_notes' | 'scheduled_at'>>) {
+  const { data: u } = await sb().auth.getUser()
+  const { data, error } = await sb().from('inbound_requests').update({ ...patch, handled_by: u.user?.id ?? null }).eq('id', id).select('*').single()
+  if (error) throw error
+  return data as InboundRequest
+}
+export async function deleteRequest(id: string) {
+  const { error } = await sb().from('inbound_requests').delete().eq('id', id)
+  if (error) throw error
+}
+/** Number of NEW (unhandled) requests per kind, for the sidebar and dashboard badges. */
+export async function countNewRequests(): Promise<Record<RequestKind, number>> {
+  const one = async (kind: RequestKind) => {
+    const { count, error } = await sb().from('inbound_requests').select('id', { count: 'exact', head: true }).eq('kind', kind).eq('status', 'new')
+    if (error) throw error
+    return count ?? 0
+  }
+  const [consultation, team, community] = await Promise.all([one('consultation'), one('team'), one('community')])
+  return { consultation, team, community }
 }
 
 // ------------------------------------------------------------------------- media ----

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ExternalLink, Github, Globe, PlayCircle, CalendarCheck } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Github, Globe, PlayCircle, CalendarCheck, Palette, Clapperboard, MonitorSmartphone } from 'lucide-react'
 import { Container, Cta } from '../components/ui'
 import { PageHero, PAGE_HERO_HEIGHT } from '../components/PageHero'
 import { Depth, Tilt3D } from '../components/motion'
-import { CONSULT, consultHref } from '../data/site'
-import { coverOf } from '../lib/portfolio'
-import { ProjectCard, CardSkeleton, FilterChips, ProjectCover } from '../components/PortfolioParts'
+import { CONSULT, LINKS, consultHref } from '../data/site'
+import { CARD_TYPES, coverOf, type EntryType } from '../lib/portfolio'
+import { ProjectCard, CardSkeleton, FilterChips, ProjectCover, VisualGallery, VideoGrid, VideoPlayer, EventFacts } from '../components/PortfolioParts'
 import { usePublishedProjects, useCategories } from '../lib/usePortfolio'
 import { backendConfigured, DIVISIONS, embedUrl, fallbackBySlug, fetchProjectBySlug, isDivision, safeHref, type DivisionSlug, type PublicProject } from '../lib/portfolio'
 import { NotFound } from './Simple'
@@ -17,11 +17,47 @@ const heroImage: Record<DivisionSlug | 'all', string> = {
   team: '/img/site/hero-portfolio-team.webp', community: '/img/site/hero-portfolio-community.webp',
 }
 
+// TEKMEN Revolution Agency publishes three kinds of work, shown like on the Agency site.
+const AGENCY_TABS: { type: EntryType; label: string; icon: typeof Palette }[] = [
+  { type: 'visual', label: 'Graphic Design', icon: Palette },
+  { type: 'video', label: 'Video Editing', icon: Clapperboard },
+  { type: 'website', label: 'Tech & Web', icon: MonitorSmartphone },
+]
+
+function AgencyPortfolio() {
+  const [params, setParams] = useSearchParams()
+  const tab = AGENCY_TABS.find(t => t.type === params.get('tab'))?.type ?? 'visual'
+  const setTab = (t: EntryType) => { const n = new URLSearchParams(params); if (t === 'visual') n.delete('tab'); else n.set('tab', t); setParams(n, { replace: true }) }
+  const { items, status, source, hasMore, loadMore, loadingMore, total } = usePublishedProjects({ division: 'agency', types: [tab], pageSize: tab === 'visual' ? 40 : 12 })
+  return (
+    <section className="bg-mist py-14"><Container>
+      <div role="tablist" aria-label="Agency work" className="mb-8 flex flex-wrap gap-2">
+        {AGENCY_TABS.map(t => <button key={t.type} role="tab" aria-selected={tab === t.type} onClick={() => setTab(t.type)}
+          className={`press inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${tab === t.type ? 'grad-btn text-white shadow-md shadow-royal/20' : 'border border-slate-300 bg-white text-slate-600 hover:border-royal hover:text-royal'}`}><t.icon size={16} />{t.label}</button>)}
+      </div>
+      {status === 'loading' ? (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} />)}</div>
+      ) : status === 'error' ? (
+        <p role="alert" className="rounded-2xl bg-white p-10 text-center text-slate-600">The portfolio couldn't be loaded right now. Please refresh the page in a moment.</p>
+      ) : items.length === 0 ? (
+        <div className="rounded-2xl bg-white p-10 text-center"><p className="font-semibold text-navy">Nothing published here yet.</p>
+          <p className="mt-1 text-sm text-slate-500">See the full portfolio on the <a href={LINKS.agency + 'portfolio'} className="font-semibold text-royal hover:underline">TEKMEN Revolution Agency site</a>.</p></div>
+      ) : <>
+        <p className="mb-5 text-sm text-slate-500" aria-live="polite">{total} {tab === 'visual' ? 'visual' : tab === 'video' ? 'video' : 'project'}{total === 1 ? '' : 's'}</p>
+        {tab === 'visual' ? <VisualGallery items={items} /> : tab === 'video' ? <VideoGrid items={items} />
+          : <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{items.map((p, i) => <Depth key={p.id} delay={(i % 3) * 110} className="h-full"><Tilt3D max={6} className="h-full rounded-2xl"><ProjectCard p={p} source={source} /></Tilt3D></Depth>)}</div>}
+        {hasMore && <div className="mt-10 text-center"><button onClick={loadMore} disabled={loadingMore} className="press rounded-full border border-navy/15 bg-white px-7 py-3 text-sm font-semibold text-navy hover:bg-navy hover:text-white disabled:opacity-60">{loadingMore ? 'Loading…' : 'Load more'}</button></div>}
+      </>}
+    </Container></section>
+  )
+}
+
 function PortfolioGrid({ division }: { division?: DivisionSlug }) {
   const [params, setParams] = useSearchParams()
   const category = params.get('category') ?? ''
   const cats = useCategories(division)
-  const { items, status, source, hasMore, loadMore, loadingMore, total } = usePublishedProjects({ division, category: category || undefined })
+  // Visuals and videos have their own layouts (Agency tabs); everything else is a project card.
+  const { items, status, source, hasMore, loadMore, loadingMore, total } = usePublishedProjects({ division, category: category || undefined, types: CARD_TYPES })
 
   // Only show filters relevant to this division (from the database; static mode derives them from the items).
   const options = useMemo(() => {
@@ -66,7 +102,7 @@ export function PortfolioPage() {
         <Link key={x.slug} to={x.slug ? `/portfolio/${x.slug}` : '/portfolio'} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${(division ?? '') === x.slug ? 'bg-navy text-white' : 'text-slate-600 hover:bg-mist'}`}>{x.short}</Link>
       ))}
     </Container></nav>
-    <PortfolioGrid key={division ?? 'all'} division={d?.slug} />
+    {d?.slug === 'agency' ? <AgencyPortfolio /> : <PortfolioGrid key={division ?? 'all'} division={d?.slug} />}
     <section className="bg-mist pb-20"><Container><Depth><div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-br from-royal to-violet p-8 text-white shadow-2xl shadow-royal/30 sm:flex-row sm:items-center sm:p-10">
       <div><h2 className="text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">Want a project like these?</h2><p className="mt-2 text-white/85">Tell us about it in a free consultation with TEKMEN Innovation Solutions.</p></div>
       <Cta to={CONSULT} variant="light">Schedule a free consultation</Cta>
@@ -113,15 +149,21 @@ export function ProjectDetailPage() {
       {links.map(l => <a key={l.label} href={l.href!} target="_blank" rel="noopener noreferrer" className="press inline-flex items-center gap-2 rounded-full grad-btn px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-royal/25 hover:brightness-110"><l.icon size={16} />{l.label}</a>)}
       <Link to={backTo} className="press inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"><ArrowLeft size={16} />{p.division.name} portfolio</Link>
     </PageHero>
-    {(p.client_name || p.project_date) && <div className="border-b border-slate-200 bg-white"><Container className="flex flex-wrap gap-x-8 gap-y-1 py-4 text-sm text-slate-500">
+    {(p.result || p.location) ? <div className="border-b border-slate-200 bg-white"><Container className="flex flex-wrap items-center gap-x-8 gap-y-2 py-4">
+      <EventFacts p={p} />{p.client_name && <span className="text-sm text-slate-500">Client: <span className="font-semibold text-navy">{p.client_name}</span></span>}
+    </Container></div> : (p.client_name || p.project_date) && <div className="border-b border-slate-200 bg-white"><Container className="flex flex-wrap gap-x-8 gap-y-1 py-4 text-sm text-slate-500">
       {p.client_name && <span>Client: <span className="font-semibold text-navy">{p.client_name}</span></span>}
       {p.project_date && <span>{new Date(p.project_date).toLocaleDateString(undefined, { year: 'numeric', month: 'long' })}</span>}
     </Container></div>}
     <section className="bg-white py-16"><Container className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
       <div>
         <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
-          {p.cover?.kind === 'video' ? <video src={p.cover.url} controls playsInline preload="metadata" className="aspect-video w-full bg-black" /> : <ProjectCover p={p} className="aspect-video w-full" />}
+          {p.entry_type === 'video' && p.video_url ? <VideoPlayer url={p.video_url} title={p.title} className="!rounded-none" />
+            : p.cover?.kind === 'video' ? <video src={p.cover.url} controls playsInline preload="metadata" className="aspect-video w-full bg-black" />
+            : p.entry_type === 'visual' && coverOf(p) ? <img src={coverOf(p)!} alt={p.cover?.alt_text || p.title} className="mx-auto max-h-[80vh] w-auto bg-mist object-contain" />
+            : <ProjectCover p={p} className="aspect-video w-full" />}
         </div>
+        {p.video_url && p.entry_type !== 'video' && <div className="mt-10"><h2 className="text-xl font-extrabold text-navy">Video</h2><div className="mt-4"><VideoPlayer url={p.video_url} title={`${p.title} video`} /></div></div>}
         {p.full_description && <div className="mt-10"><h2 className="text-xl font-extrabold text-navy">About the project</h2><div className="mt-3"><Paragraphs text={p.full_description} /></div></div>}
         {p.problem_statement && <div className="mt-8"><h2 className="text-xl font-extrabold text-navy">The problem</h2><div className="mt-3"><Paragraphs text={p.problem_statement} /></div></div>}
         {p.solution_overview && <div className="mt-8"><h2 className="text-xl font-extrabold text-navy">The solution</h2><div className="mt-3"><Paragraphs text={p.solution_overview} /></div></div>}

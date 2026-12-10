@@ -6,14 +6,15 @@ import { deleteProject, friendlyError, listProjects, setProjectFlags, setProject
 import { isDivision, DIVISIONS, type DivisionSlug } from '../../lib/portfolio'
 import { Alert, Button, Card, EmptyState, Select, Skeleton, StatusBadge, timeAgo, useConfirm, useToast } from '../ui'
 import { Thumb } from './Overview'
+import { ENTRY } from '../types'
 
 const PAGE = 20
 const HEAD: Record<string, { title: string; text: string }> = {
-  all: { title: 'Portfolio Manager', text: 'Every project across the four TEKMEN pillars.' },
-  agency: { title: 'Agency Portfolio', text: 'Flyers, branding, social campaigns, videos and websites from TEKMEN Agency.' },
-  innovation: { title: 'Innovation Solutions Portfolio', text: 'Web & mobile apps, AI, IoT and digital platforms.' },
-  team: { title: 'Team & Competitions', text: 'Hackathons, competitions, events and achievements.' },
-  community: { title: 'Community Content', text: 'Community projects, events, initiatives and collaborations.' },
+  all: { title: 'All entries', text: 'Search everything published by the four branches: visuals, videos, websites, projects, competitions and activities.' },
+  agency: { title: 'TEKMEN Revolution Agency', text: 'Graphic design, video editing and websites.' },
+  innovation: { title: 'TEKMEN Innovation Solutions', text: 'Web & mobile apps, AI, IoT and digital platforms.' },
+  team: { title: 'TEKMEN Revolution Team', text: 'Hackathons, competitions, events and achievements.' },
+  community: { title: 'TEKMEN Revolution Community', text: 'Community projects, events, initiatives and collaborations.' },
 }
 
 export default function ProjectsPage() {
@@ -58,15 +59,15 @@ export default function ProjectsPage() {
 
   const head = HEAD[division ?? 'all']
   const divisionName = division && DIVISIONS.find(d => d.slug === division)?.name
-  const newHref = `/admin/project/new${division ? `?division=${division}` : ''}`
+  const newHref = `/admin/new/product`
   const pages = data ? Math.ceil(data.total / PAGE) : 0
 
   return <div className="space-y-5">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div><h1 className="text-2xl font-extrabold text-navy">{head.title}</h1><p className="mt-1 text-sm text-slate-500">{head.text}</p></div>
       <div className="flex gap-2">
-        <Link to={newHref + (division ? '&' : '?') + 'mode=quick'}><Button icon={<Zap size={16} />}>Quick add</Button></Link>
-        <Link to={newHref}><Button variant="primary" icon={<Plus size={16} />}>Add New Project</Button></Link>
+        <Link to="/admin/project/new?mode=quick"><Button icon={<Zap size={16} />}>Quick add</Button></Link>
+        <Link to={newHref}><Button variant="primary" icon={<Plus size={16} />}>Add a project</Button></Link>
       </div>
     </div>
 
@@ -91,7 +92,7 @@ export default function ProjectsPage() {
             <Thumb p={p} className="h-14 w-24 shrink-0 rounded-lg" />
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 truncate font-semibold text-navy">{p.is_featured && <Star size={14} className="shrink-0 fill-amber-400 text-amber-400" aria-label="Featured" />}{p.title}</p>
-              <p className="truncate text-xs text-slate-500">{!division && `${p.division.name} · `}{p.category?.name ?? 'No category'} · updated {timeAgo(p.updated_at)}</p>
+              <p className="truncate text-xs text-slate-500">{ENTRY[p.entry_type]?.label ?? 'Entry'} · {!division && `${p.division.name} · `}{p.category?.name ?? 'No category'} · updated {timeAgo(p.updated_at)}</p>
             </div>
           </Link>
           <div className="flex items-center gap-1.5 sm:shrink-0">

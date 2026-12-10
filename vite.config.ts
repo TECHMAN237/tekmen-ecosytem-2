@@ -35,9 +35,9 @@ function devApi(): Plugin {
     name: 'dev-api-functions',
     configureServer(s) {
       server = s
-      // Without Supabase variables the dashboard runs in local demo mode (see src/admin/demo.ts);
-      // let the website-preview endpoints work for it. Not active under tests or on Vercel.
-      if (!(process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL) && !process.env.VITEST) process.env.TEKMEN_DEV_DEMO = '1'
+      // The dashboard now always uses the real Supabase project (public defaults in src/lib/portfolio.ts),
+      // so the local demo bypass is only enabled on explicit request. Never active under tests or on Vercel.
+      if (process.env.TEKMEN_ADMIN_DEMO === '1' && !process.env.VITEST) process.env.TEKMEN_DEV_DEMO = '1'
       s.middlewares.use(async (req, res, next) => {
         const m = (req.url || '').split('?')[0].match(/^\/api\/([a-z-]+)\/?$/)
         if (!m || !API_ROUTES.has(m[1])) return next()

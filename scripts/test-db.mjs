@@ -25,7 +25,7 @@ const count = async (sql, p) => Number((await one(sql, p)).n)
 // ---- Supabase-like environment --------------------------------------------------------
 await db.exec(`
   create role anon nologin; create role authenticated nologin;
-  create schema auth; create table auth.users (id uuid primary key, email text);
+  create schema auth; create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create schema storage;
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
@@ -134,6 +134,85 @@ ok(await count(`select count(*) n from admin_activity_logs where action='deleted
 ok(await count(`select count(*) n from admin_activity_logs where action='uploaded'`) === 2, 'media uploads logged')
 await db.query('delete from portfolio_media where id=$1', [m1])
 ok((await one('select cover_media_id from portfolio_projects where id=$1', [pid])).cover_media_id === null, 'deleting cover media clears the cover (no broken FK)')
+
+// ---- December 2026: content types, current portfolio import, visitor requests, admin invites ----
+console.log('Content types + portfolio import')
+await as(null)
+for (const f of ['20261130000000_portfolio_raydar_xena.sql', '20261210000000_content_types_and_requests.sql', '20261210000100_seed_current_portfolio.sql']) await db.exec(mig(f))
+ok(true, 'December migrations applied')
+await db.exec(mig('20261210000000_content_types_and_requests.sql')); await db.exec(mig('20261210000100_seed_current_portfolio.sql'))
+ok(true, 'December migrations are re-runnable')
+ok((await one(`select name from ecosystem_divisions where slug='agency'`)).name === 'TEKMEN Revolution Agency', 'official branch names')
+ok(await count(`select count(*) n from portfolio_projects where entry_type='visual' and status='published'`) === 104, '104 Agency visuals imported')
+ok(await count(`select count(*) n from portfolio_projects where entry_type='video' and video_url is not null`) === 16, '16 Agency videos imported')
+ok(await count(`select count(*) n from portfolio_projects where entry_type='website'`) === 4, '4 Agency websites imported')
+ok(await count(`select count(*) n from portfolio_projects p join ecosystem_divisions d on d.id=p.division_id where d.slug='innovation' and p.status='published' and p.entry_type='product'`) === 8, 'Innovation: 8 published products (the test project is a draft)')
+ok(await count(`select count(*) n from portfolio_projects where entry_type='competition'`) === 3 && await count(`select count(*) n from portfolio_projects where entry_type='competition' and result is not null`) === 2, 'Team entries imported; a result only where the source states one')
+ok((await one(`select c.slug from portfolio_projects p join portfolio_categories c on c.id=p.category_id where p.slug='visual-001'`)).slug === 'graphic-design', 'visuals get the Graphic Design category automatically')
+ok((await one(`select project_type from portfolio_projects where slug='xena-ai'`)).project_type.startsWith('Web app live'), 'existing XENA AI row refreshed to the December texts')
+ok(await count(`select count(*) n from portfolio_projects where slug in ('nooraxis','ycd-farmer-guide') and status='archived'`) === 2, 'archived projects stay archived')
+ok(await count(`select count(*) n from admin_activity_logs where action='imported'`) === 1, 'import shows as one activity line')
+await db.exec(`update portfolio_projects set title='Renamed by admin' where slug='visual-001'`)
+await db.exec(mig('20261210000100_seed_current_portfolio.sql'))
+ok((await one(`select title from portfolio_projects where slug='visual-001'`)).title === 'Renamed by admin', 're-running the import never overwrites admin edits')
+
+await as('authenticated', ADMIN)
+const team = (await one(`select id from ecosystem_divisions where slug='team'`)).id
+await throws(() => db.query(`select save_portfolio_project($1::jsonb)`, [JSON.stringify({ title: 'Wrong', division_id: team, entry_type: 'visual' })]), /does not belong to the selected branch/, 'a visual cannot be saved in the Team branch')
+await throws(() => db.query(`select save_portfolio_project($1::jsonb)`, [JSON.stringify({ title: 'Wrong result', division_id: team, entry_type: 'competition', result: 'champion' })]), /check constraint/, 'unknown competition result rejected')
+const vid = (await one(`select save_portfolio_project($1::jsonb) id`, [JSON.stringify({ title: 'Promo spot', division_id: agency, entry_type: 'video', video_url: 'https://youtu.be/abc123', status: 'published' })])).id
+const v = await one(`select p.entry_type, p.video_url, c.slug cat, p.result from portfolio_projects p left join portfolio_categories c on c.id=p.category_id where p.id=$1`, [vid])
+ok(v.entry_type === 'video' && v.cat === 'video-editing' && v.result === null, 'video saved through the RPC, category set from its type')
+await throws(() => db.query(`select save_portfolio_project($1::jsonb)`, [JSON.stringify({ id: vid, title: 'Promo spot', division_id: agency, entry_type: 'video', video_url: 'javascript:alert(1)' })]), /check constraint/, 'javascript: video URL rejected')
+const comp = (await one(`select save_portfolio_project($1::jsonb) id`, [JSON.stringify({ title: 'Hackathon X', division_id: team, entry_type: 'competition', result: 'finalist', location: '  Buea  ' })])).id
+const c2 = await one('select result, location from portfolio_projects where id=$1', [comp])
+ok(c2.result === 'finalist' && c2.location === 'Buea', 'competition keeps its exact result; location trimmed')
+
+console.log('Visitor requests')
+await as('anon')
+const ref = (await one(`select submit_request('consultation', $1::jsonb) r`, [JSON.stringify({ full_name: 'Amina Fon', email: 'Amina@Example.com', topic: 'Mobile applications', message: 'We need an app for our school.', preferred_date: new Date(Date.now() + 86400e3 * 3).toISOString().slice(0, 10), preferred_time: 'Morning (8:00–12:00)' })])).r
+ok(/^REQ-[0-9A-F]{6}$/.test(ref), `consultation accepted → ${ref}`)
+const tkm = (await one(`select submit_request('community', $1::jsonb) r`, [JSON.stringify({ full_name: 'Paul N.', phone: '+237 6 99 00 11 22', topic: 'AI / Data', level: 'Beginner', interests: ['AI', 'Web', ''], member_id: 'TKM-ABCDE' })])).r
+ok(tkm === 'TKM-ABCDE', 'community request keeps the badge member ID as reference')
+const tkm2 = (await one(`select submit_request('community', $1::jsonb) r`, [JSON.stringify({ full_name: 'Paul N.', phone: '+237699001122', member_id: 'TKM-ABCDE' })])).r
+ok(tkm2 !== 'TKM-ABCDE' && tkm2.startsWith('TKM-'), 'a reused member ID gets a fresh reference')
+await throws(() => db.query(`select submit_request('team', $1::jsonb)`, [JSON.stringify({ full_name: 'X', email: 'x@y.co' })]), /full name/, 'too-short name refused')
+await throws(() => db.query(`select submit_request('team', $1::jsonb)`, [JSON.stringify({ full_name: 'No Contact' })]), /email address or a WhatsApp/, 'a contact is required')
+await throws(() => db.query(`select submit_request('team', $1::jsonb)`, [JSON.stringify({ full_name: 'Bad Mail', email: 'not-an-email' })]), /valid email/, 'invalid email refused')
+await throws(() => db.query(`select submit_request('hack', $1::jsonb)`, [JSON.stringify({ full_name: 'Eve', email: 'e@x.co' })]), /Unknown request type/, 'unknown request type refused')
+await throws(() => db.query(`select submit_request('consultation', $1::jsonb)`, [JSON.stringify({ full_name: 'Past', email: 'p@x.co', preferred_date: '2020-01-01' })]), /preferred date/, 'past preferred date refused')
+const bot = (await one(`select submit_request('team', $1::jsonb) r`, [JSON.stringify({ full_name: 'Spam Bot', email: 'bot@spam.co', company_website: 'http://spam' })])).r
+ok(bot.startsWith('REQ-'), 'honeypot: the bot gets a reference…')
+for (let i = 0; i < 5; i++) await db.query(`select submit_request('team', $1::jsonb)`, [JSON.stringify({ full_name: 'Flood', email: 'flood@x.co', topic: 'Web', message: 'hello' })])
+await throws(() => db.query(`select submit_request('team', $1::jsonb)`, [JSON.stringify({ full_name: 'Flood', email: 'flood@x.co' })]), /several requests/, 'flood guard: 6th request in 10 minutes refused')
+ok(await count('select count(*) n from inbound_requests') === 0, 'anon cannot read any request')
+await throws(() => db.query(`insert into inbound_requests (kind, reference, full_name, email) values ('team','REQ-HACK00','Direct','d@x.co')`), /row-level security|permission denied/, 'anon cannot insert directly (RPC only)')
+await as('authenticated', USER)
+ok(await count('select count(*) n from inbound_requests') === 0, 'a non-admin user cannot read requests')
+const upd2 = await db.query(`update inbound_requests set status='accepted'`); ok(upd2.affectedRows === 0, 'a non-admin user cannot update requests')
+await as('authenticated', ADMIN)
+ok(await count(`select count(*) n from inbound_requests where full_name='Spam Bot'`) === 0, '…but nothing was stored')
+ok(await count('select count(*) n from inbound_requests') === 8, 'admin sees every stored request')
+const req = await one(`select * from inbound_requests where reference=$1`, [ref])
+ok(req.email === 'amina@example.com' && req.kind === 'consultation' && req.status === 'new' && req.preferred_time.startsWith('Morning'), 'request stored with normalised email and status new')
+const comm = await one(`select details from inbound_requests where reference='TKM-ABCDE'`)
+ok(comm.details.level === 'Beginner' && JSON.stringify(comm.details.interests) === '["AI","Web"]', 'community details kept (blank interests dropped)')
+await db.query(`update inbound_requests set status='scheduled', scheduled_at=now() + interval '2 days', admin_notes='Call on WhatsApp' where reference=$1`, [ref])
+ok((await one(`select status from inbound_requests where reference=$1`, [ref])).status === 'scheduled', 'admin can schedule a consultation')
+await throws(() => db.query(`update inbound_requests set status='lost' where reference=$1`, [ref]), /check constraint/, 'invalid status refused')
+ok(await count(`select count(*) n from admin_activity_logs where action='received' and entity_type='request'`) === 8, 'each stored request appears in the activity feed')
+await db.query(`delete from inbound_requests where full_name='Flood'`); ok(await count(`select count(*) n from inbound_requests`) === 3, 'admin can delete requests')
+
+console.log('Administrator invites')
+await as(null)
+const INVITED = '33333333-3333-3333-3333-333333333333', SQUATTER = '44444444-4444-4444-4444-444444444444'
+await db.query(`insert into auth.users (id, email) values ($1, 'TechmenRevolution@gmail.com')`, [SQUATTER])
+ok(await count('select count(*) n from admin_users where user_id=$1', [SQUATTER]) === 0, 'an UNCONFIRMED account with the invited email gets nothing')
+await db.query(`delete from auth.users where id=$1`, [SQUATTER])
+await db.query(`insert into auth.users (id, email, email_confirmed_at) values ($1, 'techmenrevolution@gmail.com', now())`, [INVITED])
+ok(await count('select count(*) n from admin_users where user_id=$1', [INVITED]) === 1, 'the confirmed invited account becomes administrator')
+await as('authenticated', USER)
+ok(await count('select count(*) n from admin_invites') === 0, 'non-admins cannot read the invite list')
 
 console.log(`\n${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

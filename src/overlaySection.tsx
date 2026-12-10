@@ -8,7 +8,7 @@ import { ArrowRight, Play } from 'lucide-react'
 import { backendConfigured, coverOf, fetchCategories, fetchPublishedProjects, projectHref, type DivisionSlug, type PublicCategory, type PublicProject } from './lib/portfolio'
 
 const ROUTES: { re: RegExp; division: DivisionSlug; title: string }[] = [
-  { re: /^\/sites\/agency\/portfolio\/?$/, division: 'agency', title: 'Latest from TEKMEN Agency' },
+  { re: /^\/sites\/agency\/portfolio\/?$/, division: 'agency', title: 'Latest from TEKMEN Revolution Agency' },
   { re: /^\/sites\/innovation\/work\/?$/, division: 'innovation', title: 'Latest from TEKMEN Innovation Solutions' },
 ]
 

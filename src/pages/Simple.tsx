@@ -16,6 +16,8 @@ import { StoryVideoButton } from '../components/StoryVideo'
 import { JoinTeamBand, JoinTeamForm } from '../components/JoinTeam'
 import { branches, contact, services, CONSULT, whatsappHref } from '../data/site'
 import { members } from '../data/team'
+import { requestsEnabled, splitContact, submitRequest } from '../lib/requests'
+import { Honeypot, RequestSent, SendChoice } from '../components/SendChoice'
 
 export function EcosystemPage() {
   return <>
@@ -113,12 +115,14 @@ export function ContactPage() {
   const options = preset && !base.includes(preset) ? [preset, ...base] : base
   const [f, setF] = useState({ name: '', reach: '', service: preset, date: '', slot: '', project: '' })
   const [err, setErr] = useState<Record<string, string>>({}); const [sent, setSent] = useState<'' | 'wa' | 'mail'>('')
+  const [hp, setHp] = useState(''); const [busy, setBusy] = useState(false); const [sendError, setSendError] = useState(''); const [ref, setRef] = useState('')
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(p => ({ ...p, [k]: e.target.value }))
   const today = new Date().toISOString().slice(0, 10)
   const validate = () => {
     const e: Record<string, string> = {}
     if (f.name.trim().length < 2) e.name = 'Please enter your name.'
-    if (f.reach.trim().length < 6) e.reach = 'Add an email or WhatsApp number so we can confirm.'
+    const r = f.reach.trim()
+    if (r.includes('@') ? !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r) : !/^\+?\d{8,15}$/.test(r.replace(/[\s().-]/g, ''))) e.reach = 'Add a valid email or WhatsApp number so we can confirm.'
     if (!f.service) e.service = 'Choose what you need.'
     if (f.date && f.date < today) e.date = 'Choose today or a later date.'
     if (f.project.trim().length < 15) e.project = 'Tell us a little about the project (at least 15 characters).'
@@ -130,7 +134,16 @@ export function ContactPage() {
     f.date ? `Preferred date: ${new Date(f.date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}` : 'Preferred date: flexible',
     `Preferred time: ${f.slot || 'flexible'}`, '', 'About the project:', f.project.trim(),
   ].join('\n')
-  const viaWhatsApp = (e: FormEvent) => { e.preventDefault(); if (!validate()) return; setSent('wa'); window.open(whatsappHref(message()), '_blank', 'noopener') }
+  const viaBackend = async (e: FormEvent) => {
+    e.preventDefault(); setSendError('')
+    if (!requestsEnabled) return viaWhatsApp()
+    if (!validate() || busy) return
+    setBusy(true)
+    try {
+      setRef(await submitRequest('consultation', { full_name: f.name.trim(), ...splitContact(f.reach), topic: f.service, message: f.project.trim(), preferred_date: f.date || undefined, preferred_time: f.slot || undefined, company_website: hp }))
+    } catch (x) { setSendError((x as Error).message) } finally { setBusy(false) }
+  }
+  const viaWhatsApp = () => { if (!validate()) return; setSent('wa'); window.open(whatsappHref(message()), '_blank', 'noopener') }
   const viaEmail = () => { if (!validate()) return; setSent('mail'); window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent('Free consultation request')}&body=${encodeURIComponent(message())}` }
   const field = 'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-navy outline-none transition focus:border-royal focus:ring-4 focus:ring-royal/15'
   const E = ({ k }: { k: string }) => err[k] ? <p role="alert" className="mt-1 text-xs font-medium text-red-600">{err[k]}</p> : null
@@ -142,7 +155,11 @@ export function ContactPage() {
     </PageHero>
     <section id="consultation" className="scroll-mt-16 bg-mist py-20"><Container className="grid gap-10 lg:grid-cols-[1.35fr_0.65fr]">
       <Depth>
-        <form onSubmit={viaWhatsApp} noValidate className="card rounded-3xl p-7 sm:p-10">
+        {ref ? <div className="card rounded-3xl p-3 sm:p-4"><RequestSent reference={ref} title="Consultation request received"
+          text={<>Thank you, {f.name.trim().split(' ')[0]}. TEKMEN Innovation Solutions will confirm the date and time with you {f.reach.includes('@') ? 'by email' : 'on WhatsApp'}. Keep this reference.</>}
+          onAgain={() => { setRef(''); setF({ name: '', reach: '', service: '', date: '', slot: '', project: '' }) }} againLabel="Book another consultation" /></div> :
+        <form onSubmit={viaBackend} noValidate className="card relative rounded-3xl p-7 sm:p-10">
+          <Honeypot value={hp} onChange={setHp} />
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-royal"><CalendarCheck size={17} />Free consultation</p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-[-0.03em] text-navy">Book a free consultation</h2>
           <p className="mt-2 text-slate-600">Pick what you need and when suits you. We confirm the exact time with you on WhatsApp or by email.</p>
@@ -154,13 +171,12 @@ export function ContactPage() {
             <label className="text-sm font-semibold text-navy">Preferred time <span className="font-normal text-slate-400">(optional)</span><select className={field} value={f.slot} onChange={set('slot')}><option value="">Flexible</option>{slots.map(s => <option key={s}>{s}</option>)}</select></label>
             <label className="text-sm font-semibold text-navy sm:col-span-2">About your project *<textarea rows={5} maxLength={1200} className={field} value={f.project} onChange={set('project')} placeholder="What problem should it solve? Who will use it? Any deadline?" /><E k="project" /></label>
           </div>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <button className="cta-ring press inline-flex flex-1 items-center justify-center gap-2 rounded-full grad-btn px-6 py-4 text-sm font-bold text-white shadow-lg shadow-royal/30"><MessageCircle size={17} />Request via WhatsApp</button>
-            <button type="button" onClick={viaEmail} className="press inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-navy/15 px-6 py-4 text-sm font-bold text-navy hover:bg-navy hover:text-white"><Mail size={17} />Request by email</button>
+          <div className="mt-7">
+            <SendChoice busy={busy} error={sendError} onWhatsApp={viaWhatsApp} backendLabel="Book my consultation" whatsappLabel="Request via WhatsApp"
+              extra={<> You can also <button type="button" onClick={viaEmail} className="inline-flex items-center gap-1 font-semibold text-royal hover:underline"><Mail size={12} />request it by email</button>.</>} />
           </div>
-          {sent && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800">{sent === 'wa' ? 'WhatsApp opened with your request. Press send there to confirm it.' : 'Your email app opened with your request. Press send there to confirm it.'}</p>}
-          <p className="mt-3 text-xs text-slate-500">Nothing is sent until you press send in WhatsApp or your email app.</p>
-        </form>
+          {sent && <p role="status" className="mt-4 rounded-xl bg-royal/5 p-3 text-sm font-medium text-navy">{sent === 'wa' ? 'WhatsApp opened with your request. Press send there to confirm it.' : 'Your email app opened with your request. Press send there to confirm it.'}</p>}
+        </form>}
       </Depth>
       <div className="space-y-5">
         <Depth delay={120}><div className="rounded-3xl bg-night p-7 text-white">

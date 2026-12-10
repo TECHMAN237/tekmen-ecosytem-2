@@ -68,8 +68,39 @@ export const Card = ({ children, className = '' }: { children: ReactNode; classN
   <div className={`rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,26,57,0.04)] ${className}`}>{children}</div>
 
 export function StatusBadge({ status }: { status: string }) {
-  const m: Record<string, string> = { published: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15', draft: 'bg-amber-50 text-amber-700 ring-amber-600/15', archived: 'bg-slate-100 text-slate-600 ring-slate-500/15' }
-  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset ${m[status] ?? m.archived}`}><span className="h-1.5 w-1.5 rounded-full bg-current" />{status}</span>
+  const m: Record<string, string> = { published: 'bg-royal/10 text-royal ring-royal/20', draft: 'bg-amber-50 text-amber-700 ring-amber-600/15', archived: 'bg-slate-100 text-slate-600 ring-slate-500/15' }
+  const label: Record<string, string> = { published: 'Live', draft: 'Draft', archived: 'Archived' }
+  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${m[status] ?? m.archived}`}><span className={`h-1.5 w-1.5 rounded-full bg-current ${status === 'published' ? 'animate-pulse' : ''}`} />{label[status] ?? status}</span>
+}
+
+/** Single-choice pills (visual type, status, result…). Clicking the active pill clears it when `clearable`. */
+export function Chips<T extends string>({ options, value, onChange, clearable = true, label }: { options: { value: T; label: string; hint?: string }[]; value: T | '' | null; onChange: (v: T | '') => void; clearable?: boolean; label: string }) {
+  return <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+    {options.map(o => { const on = value === o.value; return <button key={o.value} type="button" role="radio" aria-checked={on} title={o.hint}
+      onClick={() => onChange(on && clearable ? '' : o.value)}
+      className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition active:scale-[0.97] ${on ? 'bg-navy text-white shadow-md shadow-navy/20' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:text-navy hover:ring-slate-300'}`}>{o.label}</button> })}
+  </div>
+}
+
+/** Panel sliding in from the right, for quick edits without leaving a list. */
+export function Drawer({ open, onClose, title, subtitle, children, footer }: { open: boolean; onClose: () => void; title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
+  useEffect(() => {
+    if (!open) return
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', key); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = prev }
+  }, [open, onClose])
+  if (!open) return null
+  return <div className="fade-in fixed inset-0 z-[55] flex justify-end bg-navy/35 backdrop-blur-[2px]" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div role="dialog" aria-modal="true" aria-label={title} className="drawer-in flex h-full w-full max-w-2xl flex-col bg-[#F6F7FB] shadow-2xl">
+      <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
+        <div className="min-w-0"><h2 className="truncate text-lg font-extrabold text-navy">{title}</h2>{subtitle && <p className="truncate text-xs text-slate-500">{subtitle}</p>}</div>
+        <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><X size={18} /></button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+      {footer && <div className="border-t border-slate-200 bg-white px-5 py-3">{footer}</div>}
+    </div>
+  </div>
 }
 
 export function EmptyState({ icon, title, text, action }: { icon: ReactNode; title: string; text?: string; action?: ReactNode }) {

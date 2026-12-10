@@ -1,6 +1,6 @@
 import { CheckCircle2, Circle, AlertTriangle } from 'lucide-react'
 import { useAdmin } from '../context'
-import type { ProjectDraft } from '../api'
+import { normalizeUrlInput, type ProjectDraft } from '../api'
 import { ProjectCover } from '../../components/PortfolioParts'
 import type { DivisionSlug, PublicProject } from '../../lib/portfolio'
 import { Card } from '../ui'
@@ -9,10 +9,11 @@ export function toPublic(d: ProjectDraft, divisions: { id: string; slug: string;
   const div = divisions.find(x => x.id === d.division_id), cat = categories.find(c => c.id === d.category_id)
   const cover = d.gallery.find(m => m.id === d.cover_media_id)
   return {
-    id: d.id ?? 'preview', slug: d.slug || 'preview', title: d.title || 'Untitled project', short_description: d.short_description || null,
+    id: d.id ?? 'preview', slug: d.slug || 'preview', title: d.title || 'Untitled', entry_type: d.entry_type, short_description: d.short_description || null,
     full_description: d.full_description || null, problem_statement: d.problem_statement || null, solution_overview: d.solution_overview || null,
     key_features: d.key_features, project_type: d.project_type || null, client_name: d.client_name || null, project_date: d.project_date || null,
     website_url: d.website_url || null, demo_url: d.demo_url || null, github_url: d.github_url || null, is_featured: d.is_featured,
+    video_url: d.video_url ? normalizeUrlInput(d.video_url) : null, result: d.result, location: d.location || null,
     display_order: d.display_order, published_at: null, seo_title: d.seo_title || null, seo_description: d.seo_description || null,
     cover_image_url: d.cover_image_url, website_preview: d.website_preview, is_legacy_static: !!d.is_legacy_static,
     division: { slug: (div?.slug ?? 'agency') as DivisionSlug, name: div?.name ?? '—' }, category: cat ? { slug: cat.slug, name: cat.name } : null,
@@ -62,7 +63,7 @@ export function PreviewStep({ draft }: { draft: ProjectDraft }) {
       <Card className="p-4">
         <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Publication checklist</p>
         <ul className="space-y-2 text-sm">{checks.map(([ok, label, req]) => <li key={label} className="flex items-center gap-2">
-          {ok ? <CheckCircle2 size={16} className="text-emerald-500" /> : req ? <AlertTriangle size={16} className="text-amber-500" /> : <Circle size={16} className="text-slate-300" />}
+          {ok ? <CheckCircle2 size={16} className="text-royal" /> : req ? <AlertTriangle size={16} className="text-amber-500" /> : <Circle size={16} className="text-slate-300" />}
           <span className={ok ? 'text-navy' : 'text-slate-500'}>{label}{req && !ok && <span className="ml-1 text-xs font-semibold text-amber-600">required</span>}</span>
         </li>)}</ul>
         <p className="mt-3 text-xs text-slate-500">Publishing puts it on <strong>/portfolio/{p.division.slug}</strong> and the project page <strong>/portfolio/project/{draft.slug || '…'}</strong>.</p>

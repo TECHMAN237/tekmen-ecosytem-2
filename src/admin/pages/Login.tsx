@@ -1,19 +1,35 @@
 import { useState, type FormEvent } from 'react'
-import { Lock, Mail } from 'lucide-react'
+import { Lock, Mail, Palette, Cpu, Trophy, Users } from 'lucide-react'
 import { supabase } from '../supabase'
 import { Alert, Button, Field, Input } from '../ui'
 import { DEMO } from '../demo'
 
+const PILLARS: [string, string, typeof Palette][] = [
+  ['TEKMEN Revolution Agency', 'Visuals, videos, websites', Palette], ['TEKMEN Innovation Solutions', 'Technology projects', Cpu],
+  ['TEKMEN Revolution Team', 'Competitions & results', Trophy], ['TEKMEN Revolution Community', 'Members & activities', Users],
+]
 function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
-  return <div className="relative grid min-h-screen place-items-center overflow-hidden bg-[#0c1124] p-5">
+  return <div className="relative grid min-h-screen overflow-hidden bg-[#0a0f22] lg:grid-cols-[1.1fr_1fr]">
     <div className="dotgrid absolute inset-0" aria-hidden />
     <div className="blob absolute -right-24 -top-24 h-96 w-96 rounded-full bg-violet/25 blur-3xl" aria-hidden />
     <div className="blob absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-royal/20 blur-3xl" style={{ animationDelay: '-7s' }} aria-hidden />
-    <div className="relative w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
-      <div className="flex items-center gap-3"><img src="/img/logo.png" alt="" className="h-10 w-10 rounded-xl" /><div><p className="text-sm font-extrabold text-navy">TEKMEN Revolution</p><p className="text-xs text-slate-500">Ecosystem CMS</p></div></div>
-      <h1 className="mt-7 text-2xl font-extrabold text-navy">{title}</h1>
-      <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
-      <div className="mt-6">{children}</div>
+    <div className="relative hidden flex-col justify-between p-12 text-white lg:flex">
+      <div className="flex items-center gap-3"><img src="/img/logo.png" alt="" className="h-11 w-11 rounded-xl ring-1 ring-white/10" /><div><p className="font-extrabold tracking-wide">TEKMEN Revolution</p><p className="text-xs text-white/50">Admin dashboard</p></div></div>
+      <div>
+        <h2 className="max-w-md text-4xl font-extrabold leading-[1.1] tracking-[-0.03em]">One dashboard for the whole <span className="bg-gradient-to-r from-[#8aa4ff] to-[#b39bff] bg-clip-text text-transparent">ecosystem</span>.</h2>
+        <p className="mt-4 max-w-md text-white/60">Publish the portfolio of the four branches and answer every consultation, Team application and Community registration.</p>
+        <ul className="mt-8 grid max-w-lg grid-cols-2 gap-3">{PILLARS.map(([n, t, I]) => <li key={n} className="rounded-2xl bg-white/[0.05] p-4 ring-1 ring-white/10">
+          <I size={18} className="text-[#8aa4ff]" /><p className="mt-2 text-sm font-bold leading-tight">{n}</p><p className="mt-0.5 text-xs text-white/50">{t}</p></li>)}</ul>
+      </div>
+      <p className="text-xs text-white/35">One Techman became many. Together, we are building a revolution.</p>
+    </div>
+    <div className="relative grid place-items-center p-5">
+      <div className="modal-in w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl shadow-black/30">
+        <div className="flex items-center gap-3 lg:hidden"><img src="/img/logo.png" alt="" className="h-10 w-10 rounded-xl" /><div><p className="text-sm font-extrabold text-navy">TEKMEN Revolution</p><p className="text-xs text-slate-500">Admin dashboard</p></div></div>
+        <h1 className="mt-7 text-2xl font-extrabold text-navy lg:mt-0">{title}</h1>
+        <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
+        <div className="mt-6">{children}</div>
+      </div>
     </div>
   </div>
 }

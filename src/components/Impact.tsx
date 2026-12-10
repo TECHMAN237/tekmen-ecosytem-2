@@ -1,6 +1,7 @@
 import { Container, Reveal, SectionHead, Cta, Marquee, stagger } from './ui'
 import { experiences } from '../data/team'
 import { usePublishedProjects } from '../lib/usePortfolio'
+import { CARD_TYPES } from '../lib/portfolio'
 import { ProjectCard, CardSkeleton } from './PortfolioParts'
 
 // Each activity belongs to a pillar; the dot uses that pillar's colour.
@@ -34,7 +35,7 @@ export function Impact() {
 }
 /** Published projects from the dashboard (all divisions, featured first). Falls back to the original static list. */
 export function ProjectGallery({ limit }: { limit?: number }) {
-  const { items, status, source } = usePublishedProjects({ pageSize: limit ?? 6 })
+  const { items, status, source } = usePublishedProjects({ pageSize: limit ?? 6, types: CARD_TYPES })
   const list = limit ? items.slice(0, limit) : items
   return (
     <section className="bg-mist py-24 sm:py-28">
@@ -92,7 +93,7 @@ export function PosterMarquee() {
   )
 }
 export function TechMarquee() {
-  const { items } = usePublishedProjects({ pageSize: 30 })
+  const { items } = usePublishedProjects({ pageSize: 30, types: CARD_TYPES })
   const techs = Array.from(new Set(items.flatMap(p => p.technologies.map(t => t.name))))
   if (!techs.length) return <div className="h-[66px] border-y border-slate-200 bg-mist" aria-hidden />
   return <div className="border-y border-slate-200 bg-mist py-5"><Marquee>{techs.map(t => <span key={t} className="whitespace-nowrap rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-600">{t}</span>)}</Marquee></div>

@@ -1,6 +1,6 @@
 # TEKMEN AI knowledge base
 
-Generated 2026-12-07 by scripts/build-knowledge.mjs from the website's own data. Do not edit by hand.
+Generated 2026-12-10 by scripts/build-knowledge.mjs from the website's own data. Do not edit by hand.
 
 ## 1. Site map: link only to these paths (internal paths start with "/"; "/sites/..." are the Agency and Innovation Solutions sites)
 
@@ -16,16 +16,16 @@ Generated 2026-12-07 by scripts/build-knowledge.mjs from the website's own data.
 - [Ecosystem](/ecosystem): The four pillars in detail and how they connect.
 - [Portfolio (all projects)](/portfolio): Projects across the whole ecosystem.
 - [Innovation Solutions portfolio](/portfolio/innovation): Apps, AI, IoT and platforms.
-- [Agency portfolio](/portfolio/agency): Websites and digital presence work.
-- [Team portfolio](/portfolio/team): Competitions and hackathon work.
-- [Community portfolio](/portfolio/community): Community projects.
-- [Team](/team): TEKMEN Team: members, competitions and experiences.
+- [Agency portfolio](/portfolio/agency): TEKMEN Revolution Agency work in three tabs: graphic design visuals, video editing and websites (Tech & Web).
+- [Team portfolio](/portfolio/team): Competitions, hackathons and events, each with its exact result.
+- [Community portfolio](/portfolio/community): Community activities and projects.
+- [Team](/team): TEKMEN Revolution Team: members, competitions and experiences.
 - [All team members](/team/members): Search the full list of members.
-- [Join the Team](/team/join): Apply to join TEKMEN Team (competitions, products, real clients).
-- [Community](/community): TEKMEN Community: domains, benefits, activities.
-- [Join the Community (registration form)](/community#join): Register to join TEKMEN Community and generate a TEKMEN badge.
+- [Join the Team](/team/join): Apply to join TEKMEN Revolution Team (competitions, products, real clients): send the application directly to the team from the form, or through WhatsApp.
+- [Community](/community): TEKMEN Revolution Community: domains, benefits, activities.
+- [Join the Community (registration form)](/community#join): Register to join TEKMEN Revolution Community: send the registration directly to the team from the form, or through WhatsApp; both generate a TEKMEN badge.
 - [Contact](/contact): WhatsApp, email and location.
-- [Book a free consultation](/contact#consultation): Form to request a free consultation (sent through WhatsApp or email).
+- [Book a free consultation](/contact#consultation): Form to request a free consultation: sent directly to TEKMEN Innovation Solutions from the form, or through WhatsApp or email.
 - [TEKMEN Agency website](/sites/agency/): Graphic design, video editing, websites, digital marketing.
 - [Agency services overview](/sites/agency/services): All Agency services.
 - [Agency: web & mobile development (prices)](/sites/agency/developpement-web): Website packages and prices (landing page, showcase, corporate, e-commerce, mobile app), maintenance subscriptions, FAQ.

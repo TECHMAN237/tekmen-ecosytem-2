@@ -105,6 +105,10 @@ p, li { text-wrap: pretty; }
 @keyframes modal-in { from { opacity: 0; transform: scale(.97) } to { opacity: 1; transform: none } }
 .modal-in { animation: modal-in 220ms var(--ease-out) both; }
 .fade-in { animation: fade 200ms ease both; }
+/* Admin side panel: slides from the edge it is attached to. */
+@keyframes drawer-in { from { transform: translateX(28px); opacity: .4 } to { transform: none; opacity: 1 } }
+.drawer-in { animation: drawer-in 260ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .drawer-in { animation: fade 200ms ease both; } }
 
 /* ------------------------------------------------------------------- ambient ---- */
 @keyframes spin-slow { to { transform: rotate(360deg) } }

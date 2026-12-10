@@ -43,7 +43,7 @@ export default function SettingsPage() {
     <div className="grid gap-6 lg:grid-cols-2">{divisions.map(d => {
       const list = categories.filter(c => c.division_id === d.id).sort((a, b) => a.position - b.position)
       return <Card key={d.id} className="p-5">
-        <h2 className="font-bold text-navy">{d.name}</h2><p className="text-xs text-slate-500">Categories become the filter buttons on the public {d.name.replace('TEKMEN ', '')} portfolio.</p>
+        <h2 className="font-bold text-navy">{d.name}</h2><p className="text-xs text-slate-500">Categories become the filter buttons on the public {d.name.replace('TEKMEN Revolution ', '').replace('TEKMEN ', '')} portfolio.</p>
         <ul className="mt-4 space-y-2">{list.map((c, i) => {
           const name = names[c.id] ?? c.name
           return <li key={c.id} className={`flex items-center gap-1.5 ${busy === c.id ? 'opacity-60' : ''}`}>

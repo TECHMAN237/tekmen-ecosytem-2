@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { FeedbackProvider, Spinner, Button, Alert } from './ui'
-import { loadTaxonomy, getServerStatus, type Category, type Division, type ServerStatus } from './api'
+import { loadTaxonomy, getServerStatus, countNewRequests, getEntryType, friendlyError, type Category, type Division, type EntryType, type RequestKind, type ServerStatus } from './api'
 import { AdminContext } from './context'
 import AdminLayout from './Layout'
 import { LoginPage, SetPasswordPage } from './pages/Login'
 import Overview from './pages/Overview'
 import ProjectsPage from './pages/Projects'
+import BranchPortfolio from './pages/BranchPortfolio'
+import RequestsPage from './pages/Requests'
 import ProjectEditor from './editor/ProjectEditor'
+import { EntryPage } from './editor/EntryForm'
 import MediaLibrary from './pages/MediaLibrary'
 import AiAssistantPage from './pages/AiAssistant'
 import SettingsPage from './pages/Settings'
 import AccountPage from './pages/Account'
+import { ENTRY } from './types'
 
 // --------------------------------------------------------------- shared admin state ----
 function AdminData({ session, children }: { session: Session; children: ReactNode }) {
@@ -21,14 +25,42 @@ function AdminData({ session, children }: { session: Session; children: ReactNod
   const [err, setErr] = useState<string | null>(null)
   const [server, setServer] = useState<ServerStatus | null>(null)
   const [serverError, setServerError] = useState<string | null>(null)
+  const [newRequests, setNewRequests] = useState<Record<RequestKind, number> | null>(null)
   const reloadTaxonomy = useCallback(async () => { setTax(await loadTaxonomy()) }, [])
+  const refreshRequests = useCallback(() => { countNewRequests().then(setNewRequests).catch(() => setNewRequests(null)) }, [])
   useEffect(() => {
-    reloadTaxonomy().catch(e => setErr(e?.message?.includes('relation') || e?.code === '42P01' ? 'The database tables are missing. Run the SQL migration in supabase/migrations first.' : String(e?.message ?? e)))
+    reloadTaxonomy().catch(e => setErr(e?.message?.includes('relation') || e?.code === '42P01' ? 'The database tables are missing. Run the SQL migrations in supabase/migrations first.' : String(e?.message ?? e)))
     getServerStatus().then(setServer).catch(e => setServerError(e.message))
-  }, [reloadTaxonomy])
+    refreshRequests()
+    // New visitor requests show up without reloading the page.
+    const t = setInterval(() => { if (document.visibilityState === 'visible') refreshRequests() }, 60_000)
+    return () => clearInterval(t)
+  }, [reloadTaxonomy, refreshRequests])
   if (err) return <div className="mx-auto max-w-lg p-8"><Alert tone="error">{err}</Alert></div>
   if (!tax) return <Spinner label="Loading dashboard…" />
-  return <AdminContext.Provider value={{ session, email: session.user.email ?? '', ...tax, reloadTaxonomy, server, serverError }}>{children}</AdminContext.Provider>
+  return <AdminContext.Provider value={{ session, email: session.user.email ?? '', ...tax, reloadTaxonomy, server, serverError, newRequests, refreshRequests }}>{children}</AdminContext.Provider>
+}
+
+/** /admin/project/:id opens the editor that fits the entry: the full case-study editor for projects,
+ *  the short type-specific form for everything else. */
+function EntryRoute() {
+  const { id = '' } = useParams()
+  const [type, setType] = useState<EntryType | null>(null)
+  const [err, setErr] = useState('')
+  useEffect(() => { setType(null); getEntryType(id).then(setType).catch(e => setErr(friendlyError(e))) }, [id])
+  if (err) return <Alert tone="error">{err}</Alert>
+  if (!type) return <Spinner label="Loading…" />
+  return type === 'product' ? <ProjectEditor key={id} /> : <EntryPage key={id} id={id} />
+}
+function NewEntryRoute() {
+  const { type = '' } = useParams()
+  if (type === 'product') return <ProjectEditor />
+  if (!(type in ENTRY)) return <Navigate to="/admin" replace />
+  return <EntryPage key={type} type={type as EntryType} />
+}
+function LegacyDivisionRedirect() {
+  const { division = '' } = useParams()
+  return <Navigate to={`/admin/portfolio/${division}`} replace />
 }
 
 // ------------------------------------------------------------------------ gate ----
@@ -70,10 +102,13 @@ function Gate() {
 
   return <AdminData session={s.session}><AdminLayout><Routes>
     <Route path="/admin" element={<Overview />} />
+    <Route path="/admin/requests" element={<RequestsPage />} />
+    <Route path="/admin/portfolio/:division" element={<BranchPortfolio />} />
     <Route path="/admin/projects" element={<ProjectsPage />} />
-    <Route path="/admin/projects/:division" element={<ProjectsPage />} />
+    <Route path="/admin/projects/:division" element={<LegacyDivisionRedirect />} />
+    <Route path="/admin/new/:type" element={<NewEntryRoute />} />
     <Route path="/admin/project/new" element={<ProjectEditor />} />
-    <Route path="/admin/project/:id" element={<ProjectEditor />} />
+    <Route path="/admin/project/:id" element={<EntryRoute />} />
     <Route path="/admin/media" element={<MediaLibrary />} />
     <Route path="/admin/ai" element={<AiAssistantPage />} />
     <Route path="/admin/settings" element={<SettingsPage />} />

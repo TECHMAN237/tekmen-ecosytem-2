@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Info, Image as ImageIcon, Link2, Sparkles, Eye, Check, ArrowLeft, ArrowRight, Zap, ListChecks, ExternalLink, Save, Send, EyeOff } from 'lucide-react'
 import { useAdmin } from '../context'
-import { emptyDraft, friendlyError, getProject, saveProject, slugify, validateDraft, type ProjectDraft, type Status } from '../api'
-import { Alert, Button, Card, Field, Input, Select, Spinner, StatusBadge, TagInput, Textarea, Toggle, useConfirm, useToast } from '../ui'
+import { DEFAULT_TYPE, emptyDraft, friendlyError, getProject, saveProject, slugify, TYPE_DIVISION, validateDraft, type ProjectDraft, type Status } from '../api'
+import { Alert, Button, Card, Chips, Field, Input, Select, Spinner, StatusBadge, TagInput, Textarea, Toggle, useConfirm, useToast } from '../ui'
+import { STATUS_PRESETS } from '../types'
 import { MediaManager } from './MediaManager'
 import { LinksStep } from './LinksStep'
 import { AiStep } from './AiStep'
@@ -26,9 +27,17 @@ export default function ProjectEditor() {
   const toast = useToast(); const confirm = useConfirm()
 
   const prefill = (location.state as { draft?: Partial<ProjectDraft>; step?: number } | null)
-  const initialDivision = divisions.find(d => d.slug === params.get('division'))?.id ?? ''
-  const [draft, setDraft] = useState<ProjectDraft | null>(id ? null : { ...emptyDraft(initialDivision), ...(prefill?.draft ?? {}) })
-  const [saved, setSaved] = useState<string>(() => JSON.stringify(id ? null : emptyDraft(initialDivision)))
+  // Innovation Solutions by default: this full editor is made for technology projects (case studies).
+  const initialSlug = (divisions.find(d => d.slug === params.get('division')) ?? divisions.find(d => d.slug === 'innovation'))?.slug
+  const initialDivision = divisions.find(d => d.slug === initialSlug)?.id ?? ''
+  const initialType = initialSlug ? DEFAULT_TYPE[initialSlug] : 'product'
+  const [draft, setDraft] = useState<ProjectDraft | null>(() => {
+    if (id) return null
+    const d = { ...emptyDraft(initialDivision, initialType), ...(prefill?.draft ?? {}) }
+    const slug = divisions.find(x => x.id === d.division_id)?.slug
+    return slug && TYPE_DIVISION[d.entry_type] !== slug ? { ...d, entry_type: DEFAULT_TYPE[slug] } : d
+  })
+  const [saved, setSaved] = useState<string>(() => JSON.stringify(id ? null : emptyDraft(initialDivision, initialType)))
   const [loadErr, setLoadErr] = useState('')
   const [step, setStep] = useState(prefill?.step ?? 0)
   const [saving, setSaving] = useState<null | 'draft' | 'publish' | 'unpublish' | 'save'>(null)
@@ -48,8 +57,13 @@ export default function ProjectEditor() {
     const n = { ...d, ...p }
     if ('title' in p && !n.slugTouched) n.slug = slugify(n.title)
     if ('division_id' in p && p.division_id !== d.division_id && !('category_id' in p)) n.category_id = null
+    if ('division_id' in p && p.division_id !== d.division_id) {
+      // each branch publishes its own kind of entry (the database checks it too)
+      const slug = divisions.find(x => x.id === p.division_id)?.slug
+      if (slug && TYPE_DIVISION[n.entry_type] !== slug) n.entry_type = DEFAULT_TYPE[slug]
+    }
     return n
-  }), [update])
+  }), [update, divisions])
 
   const dirty = !!draft && JSON.stringify(draft) !== saved && !(!draft.id && !draft.title && !draft.gallery.length && !draft.short_description)
   useEffect(() => {
@@ -100,7 +114,7 @@ export default function ProjectEditor() {
   return <div className="space-y-5">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2"><h1 className="truncate text-2xl font-extrabold text-navy">{draft.id ? draft.title || 'Untitled project' : quick ? 'Quick add' : 'Add New Project'}</h1>{draft.id && <StatusBadge status={JSON.parse(saved)?.status ?? draft.status} />}{dirty && <span className="text-xs font-semibold text-amber-600">Unsaved changes</span>}</div>
+        <div className="flex flex-wrap items-center gap-2"><h1 className="truncate text-2xl font-extrabold text-navy">{draft.id ? draft.title || 'Untitled project' : quick ? 'Quick add' : 'Add a project'}</h1>{draft.id && <StatusBadge status={JSON.parse(saved)?.status ?? draft.status} />}{dirty && <span className="text-xs font-semibold text-amber-600">Unsaved changes</span>}</div>
         <p className="mt-1 text-sm text-slate-500">{quick ? 'Title, division, image and a short description. That is all a simple project needs.' : 'Fill what you have; every field except the title and division is optional. You can move between steps freely without losing anything.'}</p>
       </div>
       <div className="flex shrink-0 gap-2">
@@ -141,7 +155,7 @@ function DivisionPicker({ draft, set }: { draft: ProjectDraft; set: (p: Partial<
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" role="radiogroup" aria-label="Business division">
         {divisions.map(d => <button key={d.id} type="button" role="radio" aria-checked={draft.division_id === d.id} onClick={() => set({ division_id: d.id })}
           className={`rounded-xl border p-3 text-left transition ${draft.division_id === d.id ? 'border-royal bg-royal/5 ring-4 ring-royal/10' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
-          <span className="flex items-center justify-between"><span className="text-sm font-bold text-navy">{d.name.replace('TEKMEN ', '')}</span>{draft.division_id === d.id && <Check size={16} className="text-royal" />}</span>
+          <span className="flex items-center justify-between"><span className="text-sm font-bold text-navy">{d.name.replace('TEKMEN Revolution ', '').replace('TEKMEN ', '')}</span>{draft.division_id === d.id && <Check size={16} className="text-royal" />}</span>
           <span className="mt-0.5 block text-xs text-slate-500">{d.tagline}</span>
         </button>)}
       </div>
@@ -170,7 +184,10 @@ function InfoStep({ draft, set }: { draft: ProjectDraft; set: (p: Partial<Projec
     </Card>
     <div className="space-y-6">
       <Card className="space-y-4 p-5">
-        <Field label="Project type" optional><Input value={draft.project_type} onChange={e => set({ project_type: e.target.value })} placeholder="Web application, Poster series…" maxLength={80} /></Field>
+        <Field label="Status" optional hint="Where the project really stands: a prototype is never presented as a finished product.">
+          <Chips label="Status" options={[...STATUS_PRESETS, ...(draft.project_type && !STATUS_PRESETS.includes(draft.project_type) ? [draft.project_type] : [])].map(s => ({ value: s, label: s }))} value={draft.project_type} onChange={v => set({ project_type: v })} />
+          <Input className="mt-2" value={draft.project_type} onChange={e => set({ project_type: e.target.value })} placeholder="e.g. Prototype · front-end demo" maxLength={80} />
+        </Field>
         <Field label="Client name" optional><Input value={draft.client_name} onChange={e => set({ client_name: e.target.value })} maxLength={120} /></Field>
         <Field label="Project date" optional><Input type="date" value={draft.project_date} onChange={e => set({ project_date: e.target.value })} /></Field>
         <Field label="URL slug" hint={`/portfolio/project/${draft.slug || '…'}`}><Input value={draft.slug} onChange={e => set({ slug: slugify(e.target.value), slugTouched: true })} /></Field>
